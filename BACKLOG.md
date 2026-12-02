@@ -59,7 +59,9 @@
 38. 인라인 `style=""` — `Base.astro:83`(GTM noscript)과 `Post.astro:119·127`(AdFit)은 업체 스니펫이다. 예외로 문서화할지 정한다. `onerror="this.style.display='none'"`도 세 곳에 있다 — 작음 — 높음
 39. CLAUDE.md와 코드가 어긋난다 — 전역 h1/h2/h3 크기, `.devlog-badge` top, `.devlog-summary` 여백(문서 30px, 코드 12px), 잔디 「오늘」(문서는 빌드 시각, 실제는 방문자 로컬 시간). 문서와 코드 중 어느 쪽을 맞출지 정한다 — 작음 — 낮음
 
-## 버그 (12-02, 고치지 않음)
+## 버그 (12-02 기준선 — 8건 전부 12-02 고침, INBOX #579, 커밋 247b504·cbb7aec)
+
+고치다 9번을 더 찾아 같이 고쳤다.
 
 1. `Post.astro:181` — 마이크로포맷 `u-url`이 permalink를 거치지 않고 파일 경로로 URL을 만든다. 그래서 숨은 링크가 404를 가리킨다. `postHref(post)`로 바꾼다 — 화면에는 안 보인다.
 2. `feed.xml.ts:16` — RSS 링크를 `postHref`를 거치지 않고 직접 만든다. encodeURI가 빠져서 permalink 없는 글이 들어오면 인코딩 안 된 링크가 나간다. 지금은 증상이 없다.
@@ -69,3 +71,4 @@
 6. `scripts/check-drafts.mjs:26` — 존댓말 정규식이 받침 ㅂ이 음절에 붙은 「줍니다·씁니다」를 못 잡는다. 명시한 낱말 밖의 `-ㅂ니다`가 다 샌다. 종성 ㅂ을 검사하게 바꾼다.
 7. `index.astro:96-97` — 영상이 0개면 `<ul>` 안에 `<p>`가 들어간다(잘못된 HTML). 「더보기」 타일은 키보드로 열 수 없다.
 8. `Post.astro:187-191` — `loading=lazy`를 페이지 끝 스크립트로 붙인다. 그때는 이미 요청이 나간 뒤라 효과가 없다.
+9. `global.css:116` — `.devlog-list li`의 `display:flex`가 `hidden`을 덮어서 devlog·TIL 목록의 6번째부터 접기가 처음부터 동작하지 않았다(더보기 버튼만 글자가 바뀌었다). `[hidden]` 규칙을 더했다.
