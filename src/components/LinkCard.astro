@@ -12,7 +12,7 @@ const { href, name, linkText, thumb, alt, hideOnError = false } = Astro.props;
 ---
 
 <a class="app-card" href={href} target="_blank" rel="noopener noreferrer" data-pagefind-ignore>
-  {thumb && <img class="app-card-thumb" src={thumb} alt={alt} onerror={hideOnError ? "this.style.display='none'" : undefined} />}
+  {thumb && <img class="app-card-thumb" src={thumb} alt={alt} onerror={hideOnError ? 'this.hidden=true' : undefined} />}
   <div class="app-card-info">
     <span class="app-card-name">{name}</span>
     <span class="app-card-link">{linkText}</span>

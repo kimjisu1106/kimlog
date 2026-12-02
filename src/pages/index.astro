@@ -27,18 +27,18 @@ const videos = all.filter((p) => p.data.video_id && p.data.categories.includes('
   </div>
 
   <h2>Daily Logs</h2>
-  <ul class="devlog-list">
+  <ul class="post-rows">
     {tils.slice(0, MORE_AFTER).map((p) => <PostListItem post={p} title={p.data.short_title || p.data.title} />)}
   </ul>
-  {tils.length > MORE_AFTER && <a class="devlog-toggle" href="/today-i-learn/">더보기 ▾</a>}
+  {tils.length > MORE_AFTER && <a class="more-toggle" href="/today-i-learn/">더보기 ▾</a>}
 
   <hr />
 
   <h2>Dev Logs</h2>
-  <ul class="devlog-list">
+  <ul class="post-rows">
     {devlogs.slice(0, MORE_AFTER).map((p) => <PostListItem post={p} />)}
   </ul>
-  {devlogs.length > MORE_AFTER && <a class="devlog-toggle" href="/devlog/">더보기 ▾</a>}
+  {devlogs.length > MORE_AFTER && <a class="more-toggle" href="/devlog/">더보기 ▾</a>}
 
   <hr />
 
@@ -63,10 +63,10 @@ const videos = all.filter((p) => p.data.video_id && p.data.categories.includes('
 
   <h2>Videos</h2>
   {videos.length === 0 && <p>No videos yet.</p>}
-  <ul class="post-list home-list" id="list-videos">
+  <ul class="home-list" id="list-videos">
     {
       videos.map((p, i) => (
-        <li class={`home-video${i >= MORE_AFTER ? ' devlog-extra-item' : ''}`} hidden={i >= MORE_AFTER}>
+        <li class={`home-video${i >= MORE_AFTER ? ' more-extra' : ''}`} hidden={i >= MORE_AFTER}>
           <a class="home-video-link" href={href(p)}>
             <img class="home-thumb" src={ytThumb(p.data.video_id!)} alt="YouTube thumbnail" loading="lazy" />
             <div class="home-video-text">
@@ -97,7 +97,7 @@ const videos = all.filter((p) => p.data.video_id && p.data.categories.includes('
   const videosMore = document.getElementById('videos-more');
   const showAllVideos = () => {
     document
-      .querySelectorAll('#list-videos .devlog-extra-item')
+      .querySelectorAll('#list-videos .more-extra')
       .forEach((li) => li.removeAttribute('hidden'));
     videosMore?.remove();
   };

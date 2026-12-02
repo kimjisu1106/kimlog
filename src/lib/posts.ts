@@ -44,7 +44,7 @@ export function byPathPrefix(all: Post[], prefix: string): Post[] {
   return all.filter((p) => p.id === prefix || p.id.startsWith(prefix + '/'));
 }
 
-// Jekyll group.name replace " ","-" downcase — devlog-list id / toggle data-list 키.
+// Jekyll group.name replace " ","-" downcase — post-rows id / toggle data-list 키.
 export function gid(project: string): string {
   return project.replace(/ /g, '-').toLowerCase();
 }

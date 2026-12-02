@@ -17,7 +17,7 @@ const devlogPosts = all.filter((p) => hasCatsCI(p, 'log', 'ue5'));
     projects.length === 0 ? (
       <p>아직 글이 없습니다.</p>
     ) : (
-      <ul class="devlog-list">
+      <ul class="post-rows">
         {projects.map((post) => <PostListItem post={post} title={post.data.project_name || post.data.title} badge />)}
       </ul>
     )
@@ -29,7 +29,7 @@ const devlogPosts = all.filter((p) => hasCatsCI(p, 'log', 'ue5'));
     devlogPosts.length === 0 ? (
       <p>아직 글이 없습니다.</p>
     ) : (
-      <ul class="devlog-list">
+      <ul class="post-rows">
         {devlogPosts.map((post) => <PostListItem post={post} />)}
       </ul>
     )

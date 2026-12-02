@@ -4,13 +4,13 @@
 let activeTag = '';
 
 function applyGroup(group: HTMLElement) {
-  const btn = group.querySelector<HTMLButtonElement>('.devlog-toggle');
+  const btn = group.querySelector<HTMLButtonElement>('.more-toggle');
   const expanded = btn?.getAttribute('aria-expanded') === 'true';
   let visible = 0;
-  group.querySelectorAll<HTMLElement>('.devlog-list > li').forEach((li) => {
+  group.querySelectorAll<HTMLElement>('.post-rows > li').forEach((li) => {
     const tags = li.dataset.tags ? li.dataset.tags.split(',') : [];
     const match = !activeTag || tags.includes(activeTag);
-    const extra = li.classList.contains('devlog-extra-item');
+    const extra = li.classList.contains('more-extra');
     li.hidden = !(match && (activeTag || !extra || expanded));
     if (match) visible++;
   });
@@ -24,10 +24,10 @@ export function setTagFilter(tag: string) {
 }
 
 document.addEventListener('click', (e) => {
-  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.devlog-toggle');
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.more-toggle');
   const group = btn?.closest<HTMLElement>('.devlog-group');
   if (!btn || !group) return;
-  const extras = group.querySelectorAll('.devlog-extra-item').length;
+  const extras = group.querySelectorAll('.more-extra').length;
   const isOpen = btn.getAttribute('aria-expanded') === 'true';
   btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
   btn.textContent = isOpen ? `↓ 더보기 (${extras}개)` : '↑ 접기';

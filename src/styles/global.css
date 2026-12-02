@@ -1,5 +1,8 @@
 /* KimLog — 개발자/터미널 톤 (라이트 기본 + 다크). Jekyll에서 Astro 이관. */
 
+/* hidden 속성은 클래스의 display 규칙에 덮이지 않게 한다(목록 접기·필터·모달이 이걸로 숨긴다). */
+[hidden] { display:none !important; }
+
 /* ── 자체 호스팅 폰트 (외부 CDN 금지) ── */
 @font-face { font-family:"Archivo"; font-style:normal; font-weight:400; font-display:swap; src:url("/assets/fonts/archivo-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family:"Archivo"; font-style:normal; font-weight:600; font-display:swap; src:url("/assets/fonts/archivo-latin-600-normal.woff2") format("woff2"); }
@@ -13,6 +16,8 @@
   --text:#111813; --text2:#3c463e; --muted:#6b756d;
   --accent:#127a3a; --accentink:#0e6330; --accentsoft:#e7f3ea;
   --code-bg:#eef1ef;
+  --on-accent:#fff; --overlay:rgba(0,0,0,.5); /* 다크에서도 같은 값 */
+  --cloud1:#2a7ae4; --cloud2:#5b9ef5; --cloud3:#40a9a0; --cloud4:#e86b5f; --cloud5:#f5a623; --cloud6:#7c5cfc; /* 홈 워드클라우드 글자색 */
   --g0:#ebedf0; --g1:#9be9a8; --g2:#40c463; --g3:#30a14e; --g4:#216e39;
   --trunk:#8a5a35; --trunk0:#ece3da; --soil:#c9a77c;
   --leafH:#7cc56f; --leaf:#46a35a; --leafD:#2e7d43; --leafH0:#f0f4ee; --leaf0:#e7ece5; --leafD0:#dce3da;
@@ -23,7 +28,8 @@
   --section-gap:44px; /* hr 여백 = 잔디 아래 여백 공통 */
   color-scheme:light;
 }
-/* ── 토큰 (다크) — OS 따라감, [data-theme]로 오버라이드 ── */
+/* ── 토큰 (다크) — OS 따라감, [data-theme]로 오버라이드 ──
+   아래 두 블록(@media 안과 [data-theme="dark"])은 값이 같아야 한다. 하나를 고치면 다른 쪽도 고친다. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg:#0d0f13; --surface:#14171d; --surface2:#1b1f27; --border:#232833;
@@ -82,8 +88,6 @@ pre code { background:none; padding:0; color:inherit; }
 }
 :root[data-theme="dark"] .theme-toggle .ic-sun { display:block; }
 :root[data-theme="dark"] .theme-toggle .ic-moon { display:none; }
-:root[data-theme="light"] .theme-toggle .ic-sun { display:none; }
-:root[data-theme="light"] .theme-toggle .ic-moon { display:block; }
 
 /* ── 페이지 셸 ── */
 .page-content { padding:32px 0 64px; }
@@ -93,48 +97,46 @@ h1.post-title { font-size:32px; font-weight:700; letter-spacing:-.02em; line-hei
 .page-content > .wrapper > h2 { font-family:var(--mono); font-size:14px; font-weight:500; color:var(--accent); margin:40px 0 14px; letter-spacing:.01em; }
 .page-content > .wrapper > h2::before { content:"# "; color:var(--muted); }
 /* 잔디 바로 뒤 요소는 위 여백 0으로 통일(모든 페이지 동일) — h2·리스트·태그필터·워드클라우드 무엇이 와도 붙게. 우선순위를 높여 h2 40px를 이김. */
-.page-content > .wrapper > .til-graph + * { margin-top:0; }
+.page-content > .wrapper > .contrib-graph + * { margin-top:0; }
 
 /* ── 잔디 그래프 ── */
-.til-graph { display:flex; gap:2px; justify-content:space-between; margin-bottom:var(--section-gap); padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow-x:auto; scrollbar-width:none; }
-.til-graph::-webkit-scrollbar { display:none; }
-.til-graph-col { display:flex; flex-direction:column; gap:2px; }
-.til-cell { width:10px; height:10px; border-radius:2px; background:var(--g0); flex-shrink:0; }
-.til-cell--0 { background:var(--g0); }
-.til-cell--1 { background:var(--g1); }
-.til-cell--2 { background:var(--g2); }
-.til-cell--3 { background:var(--g3); }
-.til-cell--4 { background:var(--g4); }
+.contrib-graph { display:flex; gap:2px; justify-content:space-between; margin-bottom:var(--section-gap); padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow-x:auto; scrollbar-width:none; }
+.contrib-graph::-webkit-scrollbar { display:none; }
+.contrib-graph-col { display:flex; flex-direction:column; gap:2px; }
+.contrib-cell { width:10px; height:10px; border-radius:2px; flex-shrink:0; }
+.contrib-cell--0 { background:var(--g0); }
+.contrib-cell--1 { background:var(--g1); }
+.contrib-cell--2 { background:var(--g2); }
+.contrib-cell--3 { background:var(--g3); }
+.contrib-cell--4 { background:var(--g4); }
 
 /* ── 워드클라우드 ── */
 .wordcloud-wrap { margin:16px 0 4px; }
 #tag-cloud { display:block; width:100%; }
 .wordcloud-label { font-family:var(--mono); font-size:12px; color:var(--muted); text-align:right; margin:6px 2px 0; }
 
-/* ── 목록 (devlog-list) ── */
-.devlog-list { list-style:none; margin:0; padding:0; }
-.devlog-list li { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; padding:11px 4px; border-bottom:1px solid var(--border); font-size:15px; }
-.devlog-list li[hidden] { display:none; }
-.devlog-list li a { font-weight:600; color:var(--text); }
-.devlog-list li a:hover { color:var(--accent); }
-.devlog-badge { font-size:.85em; }
+/* ── 목록 (post-rows) ── */
+.post-rows { list-style:none; margin:0; padding:0; }
+.post-rows li { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; padding:11px 4px; border-bottom:1px solid var(--border); font-size:15px; }
+.post-rows li a { font-weight:600; color:var(--text); }
+.post-rows li a:hover { color:var(--accent); }
+.status-badge { font-size:.85em; }
 
 /* ── 그룹(devlog/til) ── */
-.devlog-group { margin-bottom:32px; border-bottom:0; }
+.devlog-group { margin-bottom:32px; }
 .devlog-summary { list-style:none; cursor:pointer; margin-bottom:12px; display:flex; align-items:baseline; gap:10px; }
 .devlog-summary::-webkit-details-marker { display:none; }
 .devlog-title { font-family:var(--mono); font-size:15px; font-weight:600; color:var(--text); margin:0; }
 .devlog-title::before { content:"## "; color:var(--muted); font-weight:400; }
 .devlog-meta { font-family:var(--mono); font-size:12px; color:var(--muted); }
-.devlog-toggle { display:inline-block; margin:10px 4px 0; padding:0; border:0; background:none; font-family:var(--mono); font-size:12.5px; color:var(--muted); cursor:pointer; }
-.devlog-toggle[hidden] { display:none; }
-.devlog-toggle:hover { color:var(--accent); }
+.more-toggle { display:inline-block; margin:10px 4px 0; padding:0; border:0; background:none; font-family:var(--mono); font-size:12.5px; color:var(--muted); cursor:pointer; }
+.more-toggle:hover { color:var(--accent); }
 
 /* TIL 태그필터 */
 .tag-filter { display:flex; flex-wrap:wrap; gap:7px; margin:20px 0 28px; }
 .tag-chip { font-family:var(--mono); font-size:12px; color:var(--text2); background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:4px 10px; cursor:pointer; transition:all .12s; }
 .tag-chip:hover { border-color:var(--accent); color:var(--accent); }
-.tag-chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.tag-chip.active { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 
 /* ── 앱 그리드 (홈: 최근 5 + 더보기 / apps 페이지: 전체) ── */
 .app-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:14px; }
@@ -147,18 +149,15 @@ h1.post-title { font-size:32px; font-weight:700; letter-spacing:-.02em; line-hei
 .app-tile-go { font-family:var(--mono); font-size:12px; color:var(--accent); margin-top:auto; }
 .app-tile--finished { border-color:var(--accent); }
 .app-tile--more { align-items:center; justify-content:center; text-align:center; gap:4px; border-style:dashed; }
-.app-tile--more:hover { border-color:var(--accent); }
 .app-tile-more { font-family:var(--mono); font-size:15px; font-weight:600; color:var(--accent); }
 .video-more { min-height:150px; cursor:pointer; }
 
 /* ── 홈 비디오 (썸네일 크게, 상단 배치) ── */
 .home-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; }
-.home-video { border-bottom:0; padding:0; }
 .home-video-link { display:flex; flex-direction:column; gap:10px; }
 .home-thumb { width:100%; aspect-ratio:16/9; height:auto; border-radius:8px; object-fit:cover; border:1px solid var(--border); }
 .home-title { font-size:14px; font-weight:600; color:var(--text); line-height:1.4; }
 .home-video-link:hover .home-title { color:var(--accent); }
-.home-date { margin-bottom:0; }
 
 /* ── 오디오 ── */
 .audio-group { margin-bottom:36px; }
@@ -188,8 +187,7 @@ h1.post-title { font-size:32px; font-weight:700; letter-spacing:-.02em; line-hei
 .support-buttons { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
 .support-btn { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:13px; color:var(--text); border:1px solid var(--border); border-radius:var(--radius); padding:9px 16px; background:var(--surface); cursor:pointer; }
 .support-btn:hover { border-color:var(--accent); color:var(--accent); }
-.kakao-qr-modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:50; }
-.kakao-qr-modal[hidden] { display:none; }
+.kakao-qr-modal { position:fixed; inset:0; background:var(--overlay); display:flex; align-items:center; justify-content:center; z-index:50; }
 .kakao-qr-box { background:var(--surface); border-radius:var(--radius); padding:24px; text-align:center; display:flex; flex-direction:column; gap:14px; align-items:center; }
 .kakao-qr-close { font-family:var(--mono); font-size:13px; border:1px solid var(--border); border-radius:6px; padding:7px 16px; background:none; color:var(--text); cursor:pointer; }
 
@@ -203,10 +201,8 @@ h1.post-title { font-size:32px; font-weight:700; letter-spacing:-.02em; line-hei
 .search-empty { margin-top:20px; }
 
 /* ── 게시글 본문 ── */
-.post { }
 .post-header { margin-bottom:26px; }
 .post-header .post-title { margin:0 0 12px; }
-.post-header .post-meta { font-family:var(--mono); }
 .post-content { font-size:16px; line-height:1.75; color:var(--text2); }
 .post-content h2 { font-family:var(--sans); font-size:19px; font-weight:700; letter-spacing:-.01em; color:var(--text); margin:36px 0 14px; }
 .post-content h2::before { content:"## "; font-family:var(--mono); font-size:15px; font-weight:500; color:var(--accent); }

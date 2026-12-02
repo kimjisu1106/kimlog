@@ -6,7 +6,11 @@ const HEIGHT_MIN = 120; // 캔버스 높이(px) — 폭의 30%를 이 사이로
 const HEIGHT_MAX = 200;
 const FONT_MIN = 13; // 글자 크기(px) — 가장 잦은 태그가 FONT_MAX
 const FONT_MAX = 52;
-const COLORS = ['#2a7ae4', '#5b9ef5', '#40a9a0', '#e86b5f', '#f5a623', '#7c5cfc'];
+// 글자색은 global.css 토큰 --cloud1~6(다크모드 값을 따로 줄 수 있게)
+const cloudColors = () => {
+  const cs = getComputedStyle(document.documentElement);
+  return [1, 2, 3, 4, 5, 6].map((i) => cs.getPropertyValue(`--cloud${i}`).trim());
+};
 
 export function drawTagCloud(canvasId: string) {
   fetch('/tags.json')
@@ -32,6 +36,7 @@ export function drawTagCloud(canvasId: string) {
       const w = (canvas.parentElement as HTMLElement).offsetWidth;
       canvas.width = w;
       canvas.height = Math.round(Math.min(HEIGHT_MAX, Math.max(HEIGHT_MIN, w * 0.3)));
+      const COLORS = cloudColors();
       WordCloud(canvas, {
         list,
         gridSize: Math.round(w / 60),

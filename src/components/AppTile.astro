@@ -14,10 +14,10 @@ const name = post.data.project_name || post.data.title;
 
 <a class={`app-tile${finished ? ' app-tile--finished' : ''}`} href={postHref(post)}>
   <div class="app-tile-top">
-    <img src={projectThumb(post.data.project ?? '')} alt={name} loading="lazy" onerror="this.style.display='none'" />
+    <img src={projectThumb(post.data.project ?? '')} alt={name} loading="lazy" onerror="this.hidden=true" />
     <span class="app-tile-name">
       {name}
-      {finished && <span class="devlog-badge"> ✅</span>}
+      {finished && <span class="status-badge"> ✅</span>}
     </span>
   </div>
   {post.data.tags.length > 0 && <span class="app-tile-tag">{post.data.tags.join(' · ')}</span>}

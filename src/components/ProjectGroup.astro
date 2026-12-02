@@ -23,11 +23,11 @@ const more = group.items.length - MORE_AFTER;
     <h3 class="devlog-title">
       {label && `${label} | `}
       {group.project_name || group.name}
-      {badge && first.data.status === 'finished' && <span class="devlog-badge">✅</span>}
+      {badge && first.data.status === 'finished' && <span class="status-badge">✅</span>}
     </h3>
     <span class="devlog-meta">({group.items.length} posts)</span>
   </summary>
-  <ul class="devlog-list" id={listId}>
+  <ul class="post-rows" id={listId}>
     {
       group.items.map((post, i) => (
         <PostListItem
@@ -41,7 +41,7 @@ const more = group.items.length - MORE_AFTER;
   </ul>
   {
     more > 0 && (
-      <button type="button" class="devlog-toggle" data-list={listId} aria-expanded="false">
+      <button type="button" class="more-toggle" data-list={listId} aria-expanded="false">
         ↓ 더보기 ({more}개)
       </button>
     )

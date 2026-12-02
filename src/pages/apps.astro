@@ -37,7 +37,7 @@ const devlogPosts = all.filter((p) => hasCatsCI(p, 'log', 'apps'));
     devlogPosts.length === 0 ? (
       <p>아직 글이 없습니다.</p>
     ) : (
-      <ul class="devlog-list">
+      <ul class="post-rows">
         {devlogPosts.map((post) => <PostListItem post={post} />)}
       </ul>
     )

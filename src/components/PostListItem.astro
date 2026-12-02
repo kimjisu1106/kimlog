@@ -13,7 +13,7 @@ interface Props {
 const { post, title = post.data.title, extra = false, withTags = false, badge = false } = Astro.props;
 ---
 
-<li hidden={extra} class={extra ? 'devlog-extra-item' : undefined} data-tags={withTags ? post.data.tags.join(',') : undefined}>
+<li hidden={extra} class={extra ? 'more-extra' : undefined} data-tags={withTags ? post.data.tags.join(',') : undefined}>
   {postDateStr(post.data.date)} ｜ <a href={postHref(post)}>{title}</a>
-  {badge && post.data.status === 'finished' && <span class="devlog-badge">✅</span>}
+  {badge && post.data.status === 'finished' && <span class="status-badge">✅</span>}
 </li>
