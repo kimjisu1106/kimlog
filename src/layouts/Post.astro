@@ -3,7 +3,7 @@ import Base from './Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { render } from 'astro:content';
-import { postUrl as href, type Post, type SeriesLink } from '../lib/posts';
+import { postUrl as href, postHref, type Post, type SeriesLink } from '../lib/posts';
 import { postDateStr } from '../lib/kst';
 
 interface Props {
@@ -42,6 +42,7 @@ const thumb = data.project ? `/assets/images/${data.project}.png` : '';
         >
       </p>
     </header>
+    {data.tags.length > 0 && <p class="post-tags-index" hidden>{data.tags.join(' ')}</p>}
 
     <div class="post-content e-content" itemprop="articleBody">
       {
@@ -178,15 +179,9 @@ const thumb = data.project ? `/assets/images/${data.project}.png` : '';
       }
     </div>
 
-    <a class="u-url" href={href(id)} hidden></a>
+    <a class="u-url" href={postHref(post)} hidden></a>
   </article>
     </div>
   </main>
   <Footer />
-
-  <script is:inline>
-    document.querySelectorAll('.post-content img').forEach(function (img) {
-      img.setAttribute('loading', 'lazy');
-    });
-  </script>
 </Base>

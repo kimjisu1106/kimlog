@@ -91,12 +91,10 @@ const videos = all.filter((p) => p.data.video_id && p.data.categories.includes('
   <hr />
 
   <h2>Videos</h2>
+  {videos.length === 0 && <p>No videos yet.</p>}
   <ul class="post-list home-list" id="list-videos">
     {
-      videos.length === 0 ? (
-        <p>No videos yet.</p>
-      ) : (
-        videos.map((p, i) => (
+      videos.map((p, i) => (
           <li class={`home-video${i >= 5 ? ' devlog-extra-item' : ''}`} hidden={i >= 5}>
             <a class="home-video-link" href={href(p)}>
               <img
@@ -112,11 +110,10 @@ const videos = all.filter((p) => p.data.video_id && p.data.categories.includes('
             </a>
           </li>
         ))
-      )
     }
     {
       videos.length > 5 && (
-        <li class="app-tile app-tile--more video-more" id="videos-more">
+        <li class="app-tile app-tile--more video-more" id="videos-more" role="button" tabindex="0">
           <span class="app-tile-more">더보기 →</span>
           <span class="app-tile-tag">영상 더 보기</span>
         </li>
@@ -169,10 +166,17 @@ const videos = all.filter((p) => p.data.video_id && p.data.categories.includes('
 
   // videos 더보기 타일 → 나머지 영상 펼치고 타일 제거
   const videosMore = document.getElementById('videos-more');
-  videosMore?.addEventListener('click', () => {
+  const showAllVideos = () => {
     document
       .querySelectorAll('#list-videos .devlog-extra-item')
       .forEach((li) => li.removeAttribute('hidden'));
-    videosMore.remove();
+    videosMore?.remove();
+  };
+  videosMore?.addEventListener('click', showAllVideos);
+  videosMore?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showAllVideos();
+    }
   });
 </script>

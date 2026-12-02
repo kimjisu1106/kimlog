@@ -70,40 +70,43 @@ const uniqueTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 </Page>
 
 <script>
+  // 보이는지 = 태그가 맞는가 && (필터 중이거나, 앞 5개거나, 펼쳐 둔 그룹인가)
+  // 태그로 거르는 동안은 맞는 글을 다 보이고 더보기 버튼을 숨긴다. 「전체」로 돌아오면 접힘 상태를 되살린다.
+  let activeTag = '';
+
+  function applyGroup(group: HTMLElement) {
+    const btn = group.querySelector<HTMLButtonElement>('.devlog-toggle');
+    const expanded = btn?.getAttribute('aria-expanded') === 'true';
+    let visible = 0;
+    group.querySelectorAll<HTMLElement>('li[data-tags]').forEach((li) => {
+      const tags = li.dataset.tags ? li.dataset.tags.split(',') : [];
+      const match = !activeTag || tags.includes(activeTag);
+      const extra = li.classList.contains('devlog-extra-item');
+      li.hidden = !(match && (activeTag || !extra || expanded));
+      if (match) visible++;
+    });
+    group.hidden = visible === 0;
+    if (btn) btn.hidden = !!activeTag;
+  }
+
   document.addEventListener('click', (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('.tag-chip');
     if (chip) {
       document.querySelectorAll('.tag-chip').forEach((c) => c.classList.remove('active'));
       chip.classList.add('active');
-      const tag = chip.dataset.tag;
-      document.querySelectorAll<HTMLElement>('[data-group]').forEach((group) => {
-        const items = group.querySelectorAll<HTMLElement>('li[data-tags]');
-        let visible = 0;
-        items.forEach((li) => {
-          const tags = li.dataset.tags ? li.dataset.tags.split(',') : [];
-          const match = !tag || tags.includes(tag);
-          li.hidden = !match;
-          if (match) visible++;
-        });
-        group.hidden = visible === 0;
-      });
+      activeTag = chip.dataset.tag ?? '';
+      document.querySelectorAll<HTMLElement>('[data-group]').forEach(applyGroup);
       return;
     }
 
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.devlog-toggle');
-    if (!btn || !btn.dataset.list) return;
-    const list = document.getElementById(btn.dataset.list);
-    if (!list) return;
-    const extras = list.querySelectorAll('.devlog-extra-item');
+    if (!btn) return;
+    const group = btn.closest<HTMLElement>('[data-group]');
+    if (!group) return;
+    const extras = group.querySelectorAll('.devlog-extra-item').length;
     const isOpen = btn.getAttribute('aria-expanded') === 'true';
-    if (isOpen) {
-      extras.forEach((li) => li.setAttribute('hidden', ''));
-      btn.setAttribute('aria-expanded', 'false');
-      btn.textContent = `↓ 더보기 (${extras.length}개)`;
-    } else {
-      extras.forEach((li) => li.removeAttribute('hidden'));
-      btn.setAttribute('aria-expanded', 'true');
-      btn.textContent = '↑ 접기';
-    }
+    btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    btn.textContent = isOpen ? `↓ 더보기 (${extras}개)` : '↑ 접기';
+    applyGroup(group);
   });
 </script>

@@ -35,14 +35,17 @@ import Page from '../layouts/Page.astro';
     legacyPosts = await fetch('/search.json').then((r) => r.json());
   }
 
+  const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
   function renderItems(items) {
     results.innerHTML = '';
     empty.hidden = items.length > 0;
     items.forEach((p) => {
       const li = document.createElement('li');
       li.innerHTML = `
-        <span class="post-meta">${p.date || ''}</span> ｜
-        <a href="${p.url}">${p.title}</a>
+        <span class="post-meta">${esc(p.date)}</span> ｜
+        <a href="${esc(p.url)}">${esc(p.title)}</a>
         ${p.snippet ? `<p class="search-snippet post-meta">${p.snippet}</p>` : ''}
       `;
       results.appendChild(li);
@@ -68,6 +71,7 @@ import Page from '../layouts/Page.astro';
       .filter(
         (p) =>
           (p.title || '').toLowerCase().includes(q) ||
+          (p.tags || []).some((t) => t.toLowerCase().includes(q)) ||
           (p.content || '').toLowerCase().includes(q),
       )
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -78,7 +82,7 @@ import Page from '../layouts/Page.astro';
           date: p.date,
           url: p.url,
           title: p.title,
-          snippet: idx >= 0 ? '…' + p.content.slice(Math.max(0, idx - 40), idx + 80) + '…' : '',
+          snippet: idx >= 0 ? esc('…' + p.content.slice(Math.max(0, idx - 40), idx + 80) + '…') : '',
         };
       }),
     );
