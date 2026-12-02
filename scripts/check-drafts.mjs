@@ -23,7 +23,7 @@ const SECTION_ORDER = {
 };
 
 // 존댓말: 인용부호 안은 뺀 뒤 문장 끝에서 찾는다.
-const POLITE = /(습니다|[가-힣]ㅂ니다|입니다|합니다|됩니다|겁니다|봅니다|갑니다|집니다|킵니다|세요|어요|아요|해요|예요|이에요|네요|죠)[.!?]?$/;
+const POLITE = /(습니다|입니다|합니다|됩니다|겁니다|봅니다|갑니다|집니다|킵니다|세요|어요|아요|해요|예요|이에요|네요|죠)[.!?]?$/;
 // 명사형 종결: 「-ㅁ/-음」으로 끝나는 문장. 받침 ㅁ 음절을 유니코드로 검사한다.
 const HANGUL_BASE = 0xac00;
 function endsWithMieum(s) {
@@ -35,6 +35,14 @@ function endsWithMieum(s) {
 }
 // 명사형으로 끝나도 흔한 명사라 오탐이 많은 낱말
 const MIEUM_OK = new Set(['사람', '마음', '처음', '다음', '이름', '모임', '그림', '바람', '요금', '기름', '조금', '지금', '오름', '구름', '보름', '알림', '흐름', '마름', '게임', '프로그램', '시스템', '아이템', '팀', '폼', '룸', '줌', '스팀', '드럼', '앨범', '프레임', '타임', '플랫폼', '크림', '시험', '리듬', '움', '하임', '세팅값', '컬럼', '뮤지엄', '스트림', '포럼', '시즌제', '림', '점', '힘', '꿈', '봄', '몸', '밤', '섬', '짐', '잠', '삶', '앎']);
+
+// 받침 ㅂ 음절 + 니다(줍니다·씁니다·봅니다…)도 존댓말로 본다.
+function endsWithBieupNida(s) {
+  const t = s.replace(/[.!?]+$/, '');
+  if (!t.endsWith('니다')) return false;
+  const code = t.at(-3)?.charCodeAt(0) - HANGUL_BASE;
+  return code >= 0 && code <= 11171 && code % 28 === 17; // 종성 ㅂ
+}
 
 function stripQuotes(s) {
   return s.replace(/「[^」]*」/g, '').replace(/"[^"]*"/g, '').replace(/'[^']*'/g, '').replace(/`[^`]*`/g, '');
@@ -116,7 +124,7 @@ function check(file) {
     if (!text || /^\|/.test(text) || /^!\[/.test(text) || /^---+$/.test(text)) continue;
     const bare = stripQuotes(text).replace(/\s*\([^)]*\)\s*$/, '').trim();
     if (/:$/.test(bare) && !/https?:$/.test(bare)) add(n, '문장 끝 콜론', line);
-    if (POLITE.test(bare)) add(n, '존댓말', line);
+    if (POLITE.test(bare) || endsWithBieupNida(bare)) add(n, '존댓말', line);
     const last = bare.replace(/[.!?。]+$/, '').split(/[\s—·,]/).pop() ?? '';
     if (section !== '해야 할 일' && section !== '다음에 할 일' && /^\s*-/.test(line) && endsWithMieum(last) && !MIEUM_OK.has(last) && !/다$/.test(last)) {
       add(n, '명사형 종결?', line);
