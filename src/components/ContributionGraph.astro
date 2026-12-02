@@ -15,11 +15,12 @@ else if (category) list = byCategory(all, category);
 
 const postDates = list.map((p) => postDateStr(p.data.date));
 const graphId = path || category || 'all';
+const weeks = 52; // 잔디 칸 수(주) — 이번 주를 포함해 지난 1년
 ---
 
 <div class="contrib-graph" id={`graph-${graphId}`}>
-<script define:vars={{ postDates, graphId }}>
-  // Jekyll contribution-graph 그대로 — 클라이언트에서 방문자 로컬 날짜(KST) 기준 52주×7일 그리드.
+<script define:vars={{ postDates, graphId, weeks }}>
+  // Jekyll contribution-graph 그대로 — 클라이언트에서 방문자 로컬 날짜(KST) 기준 weeks주×7일 그리드.
   (function () {
     var counts = {};
     postDates.forEach(function (d) {
@@ -29,7 +30,7 @@ const graphId = path || category || 'all';
     today.setHours(0, 0, 0, 0);
     var start = new Date(today);
     start.setDate(start.getDate() - start.getDay());
-    start.setDate(start.getDate() - 51 * 7);
+    start.setDate(start.getDate() - (weeks - 1) * 7);
     var container = document.getElementById('graph-' + graphId);
     if (!container) return;
     function toLocalDateStr(dt) {
@@ -38,7 +39,7 @@ const graphId = path || category || 'all';
       var day = String(dt.getDate()).padStart(2, '0');
       return y + '-' + m + '-' + day;
     }
-    for (var w = 0; w < 52; w++) {
+    for (var w = 0; w < weeks; w++) {
       var col = document.createElement('div');
       col.className = 'contrib-graph-col';
       for (var d = 0; d < 7; d++) {
