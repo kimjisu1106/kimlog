@@ -26,13 +26,20 @@ export function hasCatsCI(post: Post, ...cats: string[]): boolean {
   return cats.every((c) => lower.includes(c.toLowerCase()));
 }
 
+// 같은 날짜 글의 순서 — 파일 경로 순(「TIL 2」 < 「TIL 10」처럼 숫자는 숫자로).
+// 이게 없으면 같은 날짜 글이 빌드 캐시 상태에 따라 빌드마다 다른 순서로 나온다.
+function byIdAsc(a: Post, b: Post): number {
+  return a.id.localeCompare(b.id, 'ko', { numeric: true });
+}
+
 // 모든 목록 쿼리·getStaticPaths의 단일 choke point.
 // isPublished 필터가 여기 한 곳에 있어야 future:false(KST)가 페이지·목록 모두에 일관 적용된다.
+// 최신 먼저, 같은 날짜면 뒤 번호 먼저.
 export async function getPosts(): Promise<Post[]> {
   const all = await getCollection('posts');
   return all
     .filter((p) => isPublished(p.data.date))
-    .sort((a, b) => byDateDesc(a.data.date, b.data.date));
+    .sort((a, b) => byDateDesc(a.data.date, b.data.date) || byIdAsc(b, a));
 }
 
 // 목록 페이지용 필터/그룹 헬퍼 — 입력 list는 이미 getPosts()로 날짜 내림차순 정렬된 것.
@@ -104,7 +111,7 @@ export function seriesFor(post: Post, all: Post[]): { items: PostLink[]; index: 
   if (!post.data.project) return { items: [], index: 0, total: 0 };
   const same = all
     .filter((p) => p.data.project === post.data.project)
-    .sort((a, b) => byDateDesc(b.data.date, a.data.date));
+    .sort((a, b) => byDateDesc(b.data.date, a.data.date) || byIdAsc(a, b));
   const summary = same.filter((p) => p.data.categories.includes('summary'));
   const rest = same.filter((p) => !p.data.categories.includes('summary'));
   const items: PostLink[] = [...summary, ...rest].map((p) => ({ ...toLink(p), current: p.id === post.id }));
