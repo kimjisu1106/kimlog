@@ -1,8 +1,8 @@
 ---
 import Page from '../layouts/Page.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
-import { getPosts, byCategory, groupByProject, gid, postHref as href } from '../lib/posts';
-import { postDateStr } from '../lib/kst';
+import ProjectGroup from '../components/ProjectGroup.astro';
+import { getPosts, byCategory, groupByProject } from '../lib/posts';
 
 const all = await getPosts();
 const posts = byCategory(all, 'today-i-learn');
@@ -29,84 +29,20 @@ const uniqueTags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
           ))}
         </div>
 
-        {groups.map((group) => {
-          const projectTitle = group.project_name || group.name;
-          const listId = `list-${gid(group.name)}`;
-          return (
-            <details open class="devlog-group" data-group>
-              <summary class="devlog-summary">
-                <h3 class="devlog-title">{projectTitle}</h3>
-                <span class="devlog-meta">({group.items.length} posts)</span>
-              </summary>
-              <ul class="devlog-list" id={listId}>
-                {group.items.map((post, i) => (
-                  <li
-                    hidden={i >= 5}
-                    class={i >= 5 ? 'devlog-extra-item' : undefined}
-                    data-tags={post.data.tags.join(',')}
-                  >
-                    {postDateStr(post.data.date)} ｜{' '}
-                    <a href={href(post)}>{post.data.short_title || post.data.title}</a>
-                  </li>
-                ))}
-              </ul>
-              {group.items.length > 5 && (
-                <button
-                  type="button"
-                  class="devlog-toggle"
-                  data-list={listId}
-                  aria-expanded="false"
-                >
-                  ↓ 더보기 ({group.items.length - 5}개)
-                </button>
-              )}
-              <hr />
-            </details>
-          );
-        })}
+        {groups.map((group) => <ProjectGroup group={group} shortTitle filterable />)}
       </>
     )
   }
 </Page>
 
 <script>
-  // 보이는지 = 태그가 맞는가 && (필터 중이거나, 앞 5개거나, 펼쳐 둔 그룹인가)
-  // 태그로 거르는 동안은 맞는 글을 다 보이고 더보기 버튼을 숨긴다. 「전체」로 돌아오면 접힘 상태를 되살린다.
-  let activeTag = '';
-
-  function applyGroup(group: HTMLElement) {
-    const btn = group.querySelector<HTMLButtonElement>('.devlog-toggle');
-    const expanded = btn?.getAttribute('aria-expanded') === 'true';
-    let visible = 0;
-    group.querySelectorAll<HTMLElement>('li[data-tags]').forEach((li) => {
-      const tags = li.dataset.tags ? li.dataset.tags.split(',') : [];
-      const match = !activeTag || tags.includes(activeTag);
-      const extra = li.classList.contains('devlog-extra-item');
-      li.hidden = !(match && (activeTag || !extra || expanded));
-      if (match) visible++;
-    });
-    group.hidden = visible === 0;
-    if (btn) btn.hidden = !!activeTag;
-  }
+  import { setTagFilter } from '../scripts/more-toggle';
 
   document.addEventListener('click', (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('.tag-chip');
-    if (chip) {
-      document.querySelectorAll('.tag-chip').forEach((c) => c.classList.remove('active'));
-      chip.classList.add('active');
-      activeTag = chip.dataset.tag ?? '';
-      document.querySelectorAll<HTMLElement>('[data-group]').forEach(applyGroup);
-      return;
-    }
-
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.devlog-toggle');
-    if (!btn) return;
-    const group = btn.closest<HTMLElement>('[data-group]');
-    if (!group) return;
-    const extras = group.querySelectorAll('.devlog-extra-item').length;
-    const isOpen = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
-    btn.textContent = isOpen ? `↓ 더보기 (${extras}개)` : '↑ 접기';
-    applyGroup(group);
+    if (!chip) return;
+    document.querySelectorAll('.tag-chip').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    setTagFilter(chip.dataset.tag ?? '');
   });
 </script>

@@ -1,15 +1,11 @@
 ---
 import Page from '../layouts/Page.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
-import { getPosts, hasCatsCI, postHref as href } from '../lib/posts';
-import { postDateStr } from '../lib/kst';
+import PostListItem from '../components/PostListItem.astro';
+import { getPosts, hasCatsCI, projectSummaries } from '../lib/posts';
 
 const all = await getPosts();
-
-const projects = all.filter(
-  (p) =>
-    p.data.categories.includes('ue5') && p.data.categories.includes('summary') && p.data.project,
-);
+const projects = projectSummaries(all, 'ue5');
 const devlogPosts = all.filter((p) => hasCatsCI(p, 'log', 'ue5'));
 ---
 
@@ -22,13 +18,7 @@ const devlogPosts = all.filter((p) => hasCatsCI(p, 'log', 'ue5'));
       <p>아직 글이 없습니다.</p>
     ) : (
       <ul class="devlog-list">
-        {projects.map((post) => (
-          <li>
-            {postDateStr(post.data.date)} ｜{' '}
-            <a href={href(post)}>{post.data.project_name || post.data.title}</a>
-            {post.data.status === 'finished' && <span class="devlog-badge">✅</span>}
-          </li>
-        ))}
+        {projects.map((post) => <PostListItem post={post} title={post.data.project_name || post.data.title} badge />)}
       </ul>
     )
   }
@@ -40,11 +30,7 @@ const devlogPosts = all.filter((p) => hasCatsCI(p, 'log', 'ue5'));
       <p>아직 글이 없습니다.</p>
     ) : (
       <ul class="devlog-list">
-        {devlogPosts.map((post) => (
-          <li>
-            {postDateStr(post.data.date)} ｜ <a href={href(post)}>{post.data.title}</a>
-          </li>
-        ))}
+        {devlogPosts.map((post) => <PostListItem post={post} />)}
       </ul>
     )
   }

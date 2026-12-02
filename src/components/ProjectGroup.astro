@@ -1,0 +1,50 @@
+---
+// 프로젝트별 글 묶음 — 접히는 details + 글 수 + MORE_AFTER개 넘으면 더보기 버튼.
+// 더보기/접기·태그 필터 동작은 src/scripts/more-toggle.ts.
+import PostListItem from './PostListItem.astro';
+import { gid, type Group } from '../lib/posts';
+import { MORE_AFTER } from '../lib/site';
+
+interface Props {
+  group: Group;
+  label?: string; // 제목 앞 「Apps | 」 같은 분류
+  badge?: boolean; // 첫 글이 완결이면 제목 옆 ✅
+  shortTitle?: boolean; // 줄 제목에 short_title 우선
+  filterable?: boolean; // TIL 태그 필터 대상(data-group·data-tags·끝 구분선)
+}
+const { group, label = '', badge = false, shortTitle = false, filterable = false } = Astro.props;
+const first = group.items[0];
+const listId = `list-${gid(group.name)}`;
+const more = group.items.length - MORE_AFTER;
+---
+
+<details open class="devlog-group" data-group={filterable ? '' : undefined}>
+  <summary class="devlog-summary">
+    <h3 class="devlog-title">
+      {label && `${label} | `}
+      {group.project_name || group.name}
+      {badge && first.data.status === 'finished' && <span class="devlog-badge">✅</span>}
+    </h3>
+    <span class="devlog-meta">({group.items.length} posts)</span>
+  </summary>
+  <ul class="devlog-list" id={listId}>
+    {
+      group.items.map((post, i) => (
+        <PostListItem
+          post={post}
+          title={shortTitle ? post.data.short_title || post.data.title : post.data.title}
+          extra={i >= MORE_AFTER}
+          withTags={filterable}
+        />
+      ))
+    }
+  </ul>
+  {
+    more > 0 && (
+      <button type="button" class="devlog-toggle" data-list={listId} aria-expanded="false">
+        ↓ 더보기 ({more}개)
+      </button>
+    )
+  }
+  {filterable && <hr />}
+</details>

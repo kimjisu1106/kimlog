@@ -1,0 +1,25 @@
+---
+// 앱 타일 — 썸네일·이름·태그·「자세히 보기」. apps 페이지는 완결 표시(초록 테두리·✅)를 켠다.
+import { postHref, type Post } from '../lib/posts';
+import { projectThumb } from '../lib/site';
+
+interface Props {
+  post: Post;
+  showStatus?: boolean;
+}
+const { post, showStatus = false } = Astro.props;
+const finished = showStatus && post.data.status === 'finished';
+const name = post.data.project_name || post.data.title;
+---
+
+<a class={`app-tile${finished ? ' app-tile--finished' : ''}`} href={postHref(post)}>
+  <div class="app-tile-top">
+    <img src={projectThumb(post.data.project ?? '')} alt={name} loading="lazy" onerror="this.style.display='none'" />
+    <span class="app-tile-name">
+      {name}
+      {finished && <span class="devlog-badge"> ✅</span>}
+    </span>
+  </div>
+  {post.data.tags.length > 0 && <span class="app-tile-tag">{post.data.tags.join(' · ')}</span>}
+  <span class="app-tile-go">자세히 보기 →</span>
+</a>

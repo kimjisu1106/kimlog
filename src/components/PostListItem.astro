@@ -1,0 +1,19 @@
+---
+// 목록 한 줄 — 「날짜 ｜ 제목 링크」. 더보기로 접히는 줄이면 extra.
+import { postHref, type Post } from '../lib/posts';
+import { postDateStr } from '../lib/kst';
+
+interface Props {
+  post: Post;
+  title?: string; // 기본은 글 제목
+  extra?: boolean; // 더보기 전에는 숨기는 줄
+  withTags?: boolean; // TIL 태그 필터용 data-tags
+  badge?: boolean; // 완결(status: finished)이면 ✅
+}
+const { post, title = post.data.title, extra = false, withTags = false, badge = false } = Astro.props;
+---
+
+<li hidden={extra} class={extra ? 'devlog-extra-item' : undefined} data-tags={withTags ? post.data.tags.join(',') : undefined}>
+  {postDateStr(post.data.date)} ｜ <a href={postHref(post)}>{title}</a>
+  {badge && post.data.status === 'finished' && <span class="devlog-badge">✅</span>}
+</li>
