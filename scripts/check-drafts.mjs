@@ -34,7 +34,7 @@ function endsWithMieum(s) {
   return code % 28 === 16; // 종성 ㅁ
 }
 // 명사형으로 끝나도 흔한 명사라 오탐이 많은 낱말
-const MIEUM_OK = new Set(['사람', '마음', '처음', '다음', '이름', '모임', '그림', '바람', '요금', '기름', '조금', '지금', '오름', '구름', '보름', '알림', '흐름', '마름', '게임', '프로그램', '시스템', '아이템', '팀', '폼', '룸', '줌', '스팀', '드럼', '앨범', '프레임', '타임', '플랫폼', '크림', '시험', '리듬', '움', '하임', '세팅값', '컬럼', '뮤지엄', '스트림', '포럼', '시즌제', '림', '점', '힘', '꿈', '봄', '몸', '밤', '섬', '짐', '잠', '삶', '앎']);
+const MIEUM_OK = new Set(['사람', '마음', '처음', '다음', '이름', '모임', '그림', '바람', '요금', '기름', '조금', '지금', '오름', '구름', '보름', '알림', '흐름', '마름', '게임', '프로그램', '시스템', '아이템', '팀', '폼', '룸', '줌', '스팀', '드럼', '앨범', '프레임', '타임', '플랫폼', '크림', '시험', '리듬', '움', '하임', '컬럼', '뮤지엄', '스트림', '포럼', '림', '점', '힘', '꿈', '봄', '몸', '밤', '섬', '짐', '잠']);
 
 // 받침 ㅂ 음절 + 니다(줍니다·씁니다·봅니다…)도 존댓말로 본다.
 function endsWithBieupNida(s) {
@@ -48,57 +48,52 @@ function stripQuotes(s) {
   return s.replace(/「[^」]*」/g, '').replace(/"[^"]*"/g, '').replace(/'[^']*'/g, '').replace(/`[^`]*`/g, '');
 }
 
-function check(file) {
-  const raw = readFileSync(file, 'utf8').replace(/^﻿/, '');
-  const lines = raw.split(/\r?\n/);
-  const issues = [];
-  const add = (n, kind, text) => issues.push({ n, kind, text: (text ?? '').trim().slice(0, 80) });
-  const isDaily = /오늘 해낸 것/.test(file);
-  const isFragment = isDaily && (/ - [^/\\]+\.md$/.test(file) || /-director\.md$/.test(file));
-
-  // frontmatter
-  let i = 0;
-  let fm = {};
+// frontmatter를 읽는다 — 키(값·줄 번호), 끝 줄, categories 값 목록. 키가 겹치면 알린다.
+function parseFrontmatter(lines, add) {
+  const fm = {};
   let fmEnd = -1;
-  if (lines[0] === '---') {
-    for (i = 1; i < lines.length; i++) {
-      if (lines[i] === '---') { fmEnd = i; break; }
-      const m = lines[i].match(/^([A-Za-z_]+):\s*(.*)$/);
-      if (m) {
-        if (m[1] in fm) add(i + 1, 'frontmatter 키 중복', m[1]);
-        fm[m[1]] = { v: m[2], n: i + 1 };
-      }
-    }
-    // categories 값 모으기
-    const cats = [];
-    if (fm.categories) {
-      for (let k = fm.categories.n; k < fmEnd; k++) {
-        const c = lines[k].match(/^\s+-\s+(.+)$/);
-        if (c) cats.push(c[1].trim()); else if (k > fm.categories.n - 1 && /^[A-Za-z_]+:/.test(lines[k])) break;
-      }
-      fm._cats = cats;
+  if (lines[0] !== '---') return { fm, fmEnd, cats: [] };
+  for (let i = 1; i < lines.length; i++) {
+    if (lines[i] === '---') { fmEnd = i; break; }
+    const m = lines[i].match(/^([A-Za-z_]+):\s*(.*)$/);
+    if (m) {
+      if (m[1] in fm) add(i + 1, 'frontmatter 키 중복', m[1]);
+      fm[m[1]] = { v: m[2], n: i + 1 };
     }
   }
-  if (!isFragment) {
-    if (fmEnd < 0) add(1, 'frontmatter 없음');
-    else {
-      if (!fm.title) add(1, 'title 없음');
-      if (!fm.date) add(1, 'date 없음');
-      if (!fm.description || !fm.description.v.replace(/["']/g, '').trim()) add(fm.description?.n ?? 1, 'description 없음');
-      if (fm.permalink && !fm.permalink.v.replace(/["']/g, '').trim()) add(fm.permalink.n, '빈 permalink: 키');
-      if (fm.categories) {
-        const c = fm._cats ?? [];
-        const ok = ['apps,log', 'log,ue5', 'apps,summary', 'summary,ue5', 'today-i-learn'];
-        if (!ok.includes([...c].sort().join(','))) add(fm.categories.n, 'categories 확인', c.join(', '));
-      } else add(1, 'categories 없음');
+  // categories 값 — 다음 키가 나올 때까지의 「  - 값」 줄
+  const cats = [];
+  if (fm.categories) {
+    for (let k = fm.categories.n; k < fmEnd; k++) {
+      const c = lines[k].match(/^\s+-\s+(.+)$/);
+      if (c) cats.push(c[1].trim());
+      else if (/^[A-Za-z_]+:/.test(lines[k])) break;
     }
-  } else if (fmEnd >= 0) add(1, '데일리 조각에 frontmatter가 있음');
+  }
+  return { fm, fmEnd, cats };
+}
 
-  // 본문
+const CATEGORY_SETS = ['apps,log', 'log,ue5', 'apps,summary', 'summary,ue5', 'today-i-learn'];
+
+function checkFrontmatter({ fm, fmEnd, cats }, isFragment, add) {
+  if (isFragment) {
+    if (fmEnd >= 0) add(1, '데일리 조각에 frontmatter가 있음');
+    return;
+  }
+  if (fmEnd < 0) return add(1, 'frontmatter 없음');
+  if (!fm.title) add(1, 'title 없음');
+  if (!fm.date) add(1, 'date 없음');
+  if (!fm.description || !fm.description.v.replace(/["']/g, '').trim()) add(fm.description?.n ?? 1, 'description 없음');
+  if (fm.permalink && !fm.permalink.v.replace(/["']/g, '').trim()) add(fm.permalink.n, '빈 permalink: 키');
+  if (!fm.categories) return add(1, 'categories 없음');
+  if (!CATEGORY_SETS.includes([...cats].sort().join(','))) add(fm.categories.n, 'categories 확인', cats.join(', '));
+}
+
+// 본문 줄 검사. 2단계 제목(##) 목록을 돌려준다(섹션 순서 검사용).
+function checkBody(lines, start, add) {
   let inCode = false;
   let section = '';
   const sections = [];
-  const start = fmEnd >= 0 ? fmEnd + 1 : 0;
   for (let k = start; k < lines.length; k++) {
     const line = lines[k];
     const n = k + 1;
@@ -131,17 +126,31 @@ function check(file) {
     }
   }
   if (inCode) add(lines.length, '닫히지 않은 코드 펜스');
+  return sections;
+}
 
-  // 섹션 순서
-  const cats = fm._cats ?? [];
+function checkSections(sections, order, add) {
+  if (!order) return;
+  const seen = sections.filter((s) => order.includes(s));
+  const sorted = [...seen].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  if (seen.join('|') !== sorted.join('|')) add(1, '섹션 순서', seen.join(' → '));
+  const extra = sections.filter((s) => !order.includes(s));
+  if (extra.length) add(1, '규칙 밖 섹션', extra.join(', '));
+}
+
+function check(file) {
+  const lines = readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+  const issues = [];
+  const add = (n, kind, text) => issues.push({ n, kind, text: (text ?? '').trim().slice(0, 80) });
+  const isDaily = /오늘 해낸 것/.test(file);
+  const isFragment = isDaily && (/ - [^/\\]+\.md$/.test(file) || /-director\.md$/.test(file));
+
+  const front = parseFrontmatter(lines, add);
+  checkFrontmatter(front, isFragment, add);
+  const sections = checkBody(lines, front.fmEnd >= 0 ? front.fmEnd + 1 : 0, add);
+  const { cats } = front;
   const order = isDaily ? SECTION_ORDER.daily : cats.includes('summary') ? SECTION_ORDER.summary : cats.includes('log') ? SECTION_ORDER.devlog : null;
-  if (order) {
-    const seen = sections.filter((s) => order.includes(s));
-    const sorted = [...seen].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    if (seen.join('|') !== sorted.join('|')) add(1, '섹션 순서', seen.join(' → '));
-    const extra = sections.filter((s) => !order.includes(s));
-    if (extra.length) add(1, '규칙 밖 섹션', extra.join(', '));
-  }
+  checkSections(sections, order, add);
   return issues;
 }
 

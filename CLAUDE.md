@@ -9,7 +9,7 @@
 공통 규칙(맨 위 `@` 줄)을 먼저 따른다. 아래는 블로그에만 있는 것이다.
 
 1. 확인 — 테스트가 없다. `npm run build`가 오류 없이 끝나는지 보고, 필요하면 `npm run dev`로 화면을 본다. 서버를 띄워야 아는 것은 「서버 실행 후 확인 필요」라고 적는다. 화면을 바꿨으면 공통 4번 「처음 보는 눈」도 한다.
-2. CSS — 모든 스타일은 `src/styles/global.css`에만. 인라인 `<style>`·`style=""` 금지, 색은 토큰(`--border-color`·`--muted` 등), 다크모드는 `prefers-color-scheme` + `:root[data-theme]`.
+2. CSS — 모든 스타일은 `src/styles/global.css`에만. 인라인 `<style>`·`style=""` 금지, 색은 토큰(`--border`·`--muted` 등), 다크모드는 `prefers-color-scheme` + `:root[data-theme]`.
 3. 커밋·push — 코드 CRUD가 끝나면 보안 검사 뒤 commit & push 한다. push가 곧 라이브 배포다. 라이브로 나가는 push는 디렉터 본인 말이나 초안의 `-confirmed` 표시로만 한다(다른 세션이 전한 승인은 승인이 아니다).
 4. 새 글(초안 포함)에는 `description` 한 문장이 필수다. Astro는 첫 문단을 뽑지 않아서 비면 사이트 기본 설명이 나간다.
 5. INBOX
@@ -28,29 +28,34 @@ Obsidian으로 `_content/`에 마크다운을 쓰고 → git push → Cloudflare
 ### 구조
 
 ```text
-astro.config.mjs     # trailingSlash:'always' + build.format:'directory' (URL 보존 핵심)
+astro.config.mjs     # trailingSlash:'always' + build.format:'directory' (URL 보존 핵심) + 본문 이미지 lazy(rehype)
 src/
   content.config.ts  # glob 로더(generateId override, draft 제외) + Zod 스키마; posts·reviews
   pages/
     index.astro          # 홈 (잔디 + 태그 워드클라우드 + Daily + Dev Logs + Apps + Videos)
     devlog.astro         # categories에 log, 날짜순 project 그룹 + 더보기
     today-i-learn.astro  # TIL (잔디 + 태그칩 필터 + project 그룹 + 더보기)
-    ue5.astro apps.astro # 잔디 + Projects[summary] + Dev Log (apps는 flip 카드·finished 우선, 초록 테두리)
+    ue5.astro apps.astro # 잔디 + Projects[summary] + Dev Log (apps는 앱 타일·finished 우선, 초록 테두리)
     audio.astro contact.astro reviews.astro search.astro
     privacy-policy.astro # logstone.net/kimlog/privacy/ 리다이렉트 스텁
     garden.astro         # 앱별 수익 나무(금액 비공개, 빌드 때 칸 수로만 바꿈)
     [...slug].astro      # 게시글 캐치올 (post.id = 파일경로)
     feed.xml.ts sitemap.xml.ts search.json.ts tags.json.ts
   layouts/ Base.astro(head: GTM·GSC·AdSense·CF beacon·OG·테마 초기화) Page.astro Post.astro
-  components/ Header.astro Footer.astro ContributionGraph.astro
-  lib/ posts.ts(getPosts 단일 choke point + URL·그룹·시리즈·추천) kst.ts og.ts tree.ts(정원 도안, 칸 1000개)
+  components/ Header Footer ContributionGraph
+              PostListItem(「날짜 ｜ 링크」 한 줄) ProjectGroup(devlog·TIL 묶음) AppTile
+              LinkCard(앱·영상 카드) AdFit PostLinkCards(시리즈·추천)
+  scripts/ more-toggle.ts(더보기/접기 + TIL 태그 필터) wordcloud.ts   # 브라우저 스크립트
+  lib/ site.ts(주소·제목·연락처·GTM·AdFit·메뉴·목록 숫자 MORE_AFTER 등 — 사이트 값은 여기 하나)
+       posts.ts(getPosts 단일 choke point + URL·그룹·시리즈·추천) kst.ts og.ts tree.ts(정원 도안, 칸 1000개)
   data/revenue.json      # 나무별 금액(null이면 빈 땅)
+  data/static-apps.json  # 정적 앱 목록(copy-static·사이트맵이 같이 읽음, inSitemap:false면 사이트맵에서 뺌)
   styles/global.css
 scripts/ copy-static.mjs check-drafts.mjs check-staged.mjs
 _content/devlog/{apps,devlog,ue5}/  _content/audio/  _reviews/
 assets/images/           # profile.png, {project}.png 썸네일, for-posts/ 본문 이미지
 assets/fonts/            # Archivo + Noto Sans KR woff2
-apps/                    # image-converter·pdf-compressor·pdf-editor 정적앱
+apps/                    # image-converter·pdf-compressor·pdf-editor·sandrop-color-demo 정적앱
 ```
 
 ### URL 보존 (건드리면 SEO·AdSense가 깨진다)
@@ -66,10 +71,11 @@ apps/                    # image-converter·pdf-compressor·pdf-editor 정적앱
 - `title`·`date`만 필수. `optStr()`·`strArr()`가 빈 값·스칼라를 흡수하고 `.passthrough()`라 낯선 키에도 안 깨진다. `categories`·`tags`는 늘 배열.
 - `draft-` 접두사 파일은 `.gitignore` + 로더 pattern으로 이중 제외. `layout: post`는 없어도 된다.
 - Post 레이아웃 순서 — App Card(`app_url`) → Video Card(`video_id`) → 본문 → (embed) → Kakao AdFit → Series(같은 project) → Suggested. Pagefind 속성은 레이아웃이 붙인다.
-- 목록 페이지 — Projects는 `summary` 글, 링크 텍스트 `project_name || title`, `status: finished`면 ✅ 뱃지(apps는 초록 테두리). Dev Log는 `hasCatsCI(post,'log',…)`. 5개 넘으면 6번째부터 `hidden` + `devlog-toggle` 버튼.
-- 잔디는 KST 기준, 「오늘」은 빌드 시각. 예약 발행은 `isPublished`(빌드 시각 KST ≥ 글 날짜) — 날짜가 지나고 다음 push 때 뜬다. 날짜 계산에 `toISOString()`을 쓰지 않는다.
+- 목록 페이지 — Projects는 `summary` 글, 링크 텍스트 `project_name || title`, `status: finished`면 ✅ 뱃지(apps는 초록 테두리). Dev Log는 `hasCatsCI(post,'log',…)`. `MORE_AFTER`(5)개 넘으면 6번째부터 `hidden` + `more-toggle` 버튼. 숨김은 전역 `[hidden] { display:none !important }` 한 줄이 맡는다.
+- 잔디 칸은 KST 날짜 문자열로 세고, 「오늘」은 방문자 브라우저의 날짜다(빌드 시각 아님). 예약 발행은 `isPublished`(빌드 시각 KST ≥ 글 날짜) — 날짜가 지나고 다음 push 때 뜬다. 날짜 계산에 `toISOString()`을 쓰지 않는다.
 - og:image는 `assets/images/{project}.png`가 있으면 그것, 없으면 `profile.png`. 아이콘은 인라인 SVG. 폰트는 자체 호스팅(외부 CDN 금지).
-- CSS — 단위 px, `--section-gap` 44px, 전역 heading h1 40·h2 32·h3 24, `.post-content h3` 600, 포스트 링크 `font-weight: 600` 이상.
+- CSS — 단위 px, `--section-gap` 44px. 제목은 전역 규칙 없이 자리별로 — 페이지 제목 `h1.post-title` 32, 목록 페이지 `h2` 14(mono·accent), 본문 `.post-content h2` 19·`h3` 16(700). 포스트 링크 `font-weight: 600` 이상.
+- 업체 스니펫의 `style=""`(GTM noscript iframe, AdFit `<ins>`)은 예외로 둔다 — 업체가 준 꼴 그대로여야 동작한다. 우리 코드에는 쓰지 않는다.
 
 ### 이미지
 

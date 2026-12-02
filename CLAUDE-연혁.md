@@ -662,3 +662,4 @@ Pagefind 속성: `data-pagefind-body`(article)·`data-pagefind-meta="date"`(time
 
 - 2026-12-02 (#574) — CLAUDE.md를 현행과 연혁으로 나눴다. 기계 규칙은 `scripts/check-drafts.mjs`로 뺐다. 디렉터 「해」.
 - 2026-12-02 (#574 3번) — 커밋 전 스테이징 검사 `scripts/check-staged.mjs`를 넣었다. 2026-09-06 「커밋 범위 — 내 작업만」 사고(남의 게시글 삭제가 딸려 감)를 기계로 막는 것이다. 디렉터 「응」.
+- 2026-12-02 (백로그 정리) — 디렉터 「백로그들 정리하자」. 코드 정리 39건을 하면서 CLAUDE.md를 코드에 맞췄다 — 구조(새 컴포넌트·`lib/site.ts`·`data/static-apps.json`), 클래스 이름(`devlog-toggle` → `more-toggle`), 토큰 이름(`--border-color` → `--border`), 제목 크기(문서의 「전역 h1 40·h2 32·h3 24, h3 600」은 코드에 없던 값이라 실제 값으로), 잔디 「오늘」(빌드 시각이 아니라 방문자 브라우저 날짜), 업체 스니펫 `style=""` 예외. 같은 날짜 글 순서가 빌드 캐시에 따라 바뀌던 것도 이때 찾아 파일 경로 순으로 고정했다.
