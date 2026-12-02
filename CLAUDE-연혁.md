@@ -661,3 +661,4 @@ Pagefind 속성: `data-pagefind-body`(article)·`data-pagefind-meta="date"`(time
 ## 이후 연혁
 
 - 2026-12-02 (#574) — CLAUDE.md를 현행과 연혁으로 나눴다. 기계 규칙은 `scripts/check-drafts.mjs`로 뺐다. 디렉터 「해」.
+- 2026-12-02 (#574 3번) — 커밋 전 스테이징 검사 `scripts/check-staged.mjs`를 넣었다. 2026-09-06 「커밋 범위 — 내 작업만」 사고(남의 게시글 삭제가 딸려 감)를 기계로 막는 것이다. 디렉터 「응」.

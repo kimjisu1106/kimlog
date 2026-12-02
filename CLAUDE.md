@@ -46,7 +46,7 @@ src/
   lib/ posts.ts(getPosts 단일 choke point + URL·그룹·시리즈·추천) kst.ts og.ts tree.ts(정원 도안, 칸 1000개)
   data/revenue.json      # 나무별 금액(null이면 빈 땅)
   styles/global.css
-scripts/ copy-static.mjs check-drafts.mjs
+scripts/ copy-static.mjs check-drafts.mjs check-staged.mjs
 _content/devlog/{apps,devlog,ue5}/  _content/audio/  _reviews/
 assets/images/           # profile.png, {project}.png 썸네일, for-posts/ 본문 이미지
 assets/fonts/            # Archivo + Noto Sans KR woff2
@@ -78,7 +78,8 @@ apps/                    # image-converter·pdf-compressor·pdf-editor 정적앱
 
 ## 3. Git
 
-- 커밋 전에 `git status --short`로 내가 안 만든 스테이징이 있는지 본다. 경로를 하나하나 적고(`-A`·폴더 pathspec 금지) 남의 스테이징은 건드리지 않는다. 게시본 삭제가 딸려 갔으면 `git checkout <직전커밋> -- <경로>`로 즉시 복구하고 INBOX에 알린다.
+- 커밋 전에 `git add` 뒤 `node scripts/check-staged.mjs <내 경로들>`을 돌린다. 게시글 삭제·초안으로 되돌린 이름 변경·내 경로 밖 스테이징이 있으면 종료 코드 1로 멈춘다(보고만 한다).
+- 그 밖에도 `git status --short`로 내가 안 만든 스테이징이 있는지 본다. 경로를 하나하나 적고(`-A`·폴더 pathspec 금지) 남의 스테이징은 건드리지 않는다. 게시본 삭제가 딸려 갔으면 `git checkout <직전커밋> -- <경로>`로 즉시 복구하고 INBOX에 알린다.
 - 한글 커밋 메시지는 heredoc `-F -`. PowerShell `-m`·`Out-File`·`Set-Content`로 한글을 쓰지 않는다. `python -c "…"` 안에 백틱을 넣지 않는다(Bash가 지운다 — 스크립트 파일로). 한글이 깨져 보이면 Read로 실제 파일을 확인한다.
 
 ## 4. 글쓰기 — 공통
