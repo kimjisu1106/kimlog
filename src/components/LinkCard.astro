@@ -1,0 +1,20 @@
+---
+// 게시글 위 바로가기 카드 — 앱(app_url)·영상(video_id) 둘 다 이 꼴.
+interface Props {
+  href: string;
+  name: string;
+  linkText: string;
+  thumb?: string;
+  alt?: string;
+  hideOnError?: boolean; // 썸네일 파일이 없을 수 있으면 깨진 그림 대신 숨긴다
+}
+const { href, name, linkText, thumb, alt, hideOnError = false } = Astro.props;
+---
+
+<a class="app-card" href={href} target="_blank" rel="noopener noreferrer" data-pagefind-ignore>
+  {thumb && <img class="app-card-thumb" src={thumb} alt={alt} onerror={hideOnError ? "this.style.display='none'" : undefined} />}
+  <div class="app-card-info">
+    <span class="app-card-name">{name}</span>
+    <span class="app-card-link">{linkText}</span>
+  </div>
+</a>

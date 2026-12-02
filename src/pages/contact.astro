@@ -1,5 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
+import { EMAIL, YOUTUBE_URL, YOUTUBE_HANDLE } from '../lib/site';
 ---
 
 <Page title="Contact">
@@ -10,10 +11,10 @@ import Page from '../layouts/Page.astro';
 
   <hr />
 
-  <p>📧 support@logstone.net</p>
+  <p>📧 {EMAIL}</p>
   <p>
     ▶️
-    <a href="https://www.youtube.com/@kimlog0415" target="_blank">YouTube @kimlog0415</a>
+    <a href={YOUTUBE_URL} target="_blank">YouTube {YOUTUBE_HANDLE}</a>
   </p>
 
   <hr />

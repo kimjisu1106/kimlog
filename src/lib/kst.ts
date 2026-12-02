@@ -23,3 +23,13 @@ export function todayKSTStr(): string {
 export function isPublished(d: Date): boolean {
   return postDateStr(d) <= todayKSTStr();
 }
+
+// 글 날짜의 KST 자정(사이트맵 lastmod·<time datetime>).
+export function kstMidnight(d: Date): string {
+  return `${postDateStr(d)}T00:00:00+09:00`;
+}
+
+// 날짜 내림차순(최신 먼저) 비교. 날짜가 없으면 맨 뒤.
+export function byDateDesc(a?: Date, b?: Date): number {
+  return (b ? postDateStr(b) : '').localeCompare(a ? postDateStr(a) : '');
+}

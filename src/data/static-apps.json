@@ -1,0 +1,6 @@
+[
+  { "dir": "image-converter", "inSitemap": true },
+  { "dir": "pdf-compressor", "inSitemap": true },
+  { "dir": "pdf-editor", "inSitemap": true },
+  { "dir": "sandrop-color-demo", "inSitemap": false }
+]

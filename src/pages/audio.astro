@@ -3,6 +3,7 @@ import Page from '../layouts/Page.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 import { getPosts, byPathPrefix, groupByProject, postHref as href } from '../lib/posts';
 import { postDateStr } from '../lib/kst';
+import { ytThumb } from '../lib/site';
 
 const all = await getPosts();
 const works = byPathPrefix(all, 'audio').filter((p) => p.data.categories.includes('summary'));
@@ -37,7 +38,7 @@ function subfolderLabel(id: string): string {
                   <div class="audio-thumb-wrap">
                     {post.data.video_id && (
                       <img
-                        src={`https://i.ytimg.com/vi/${post.data.video_id}/mqdefault.jpg`}
+                        src={ytThumb(post.data.video_id, 'mq')}
                         alt={post.data.title}
                         loading="lazy"
                       />

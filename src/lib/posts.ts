@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { isPublished, postDateStr } from './kst';
+import { isPublished, postDateStr, byDateDesc } from './kst';
+import { SUGGESTED_COUNT } from './site';
 
 export type Post = CollectionEntry<'posts'>;
 
@@ -31,7 +32,7 @@ export async function getPosts(): Promise<Post[]> {
   const all = await getCollection('posts');
   return all
     .filter((p) => isPublished(p.data.date))
-    .sort((a, b) => postDateStr(b.data.date).localeCompare(postDateStr(a.data.date)));
+    .sort((a, b) => byDateDesc(a.data.date, b.data.date));
 }
 
 // 목록 페이지용 필터/그룹 헬퍼 — 입력 list는 이미 getPosts()로 날짜 내림차순 정렬된 것.
@@ -73,40 +74,46 @@ export function groupByProject(list: Post[]): Group[] {
   }));
 }
 
-// props로 넘길 경량 링크(전체 CollectionEntry 직렬화 방지).
-export interface SeriesLink {
-  id: string;
-  url: string;
+// summary 글 중 그 카테고리 프로젝트 — apps·ue5 페이지의 Projects 목록.
+export function projectSummaries(all: Post[], cat: string): Post[] {
+  return all.filter(
+    (p) => p.data.categories.includes(cat) && p.data.categories.includes('summary') && p.data.project,
+  );
+}
+
+// props로 넘길 경량 링크(전체 CollectionEntry 직렬화 방지). 주소는 postUrl(urlId)로 만든다.
+export interface PostLink {
+  urlId: string;
   title: string;
   short_title?: string;
-  project_name?: string;
   date: string;
   current?: boolean;
 }
 
-// 같은 project 시리즈 — summary 먼저, 그다음 날짜 오름차순(Jekyll sort:"date"). index는 1-based.
-export function seriesFor(post: Post, all: Post[]): { items: SeriesLink[]; index: number; total: number } {
-  if (!post.data.project) return { items: [], index: 0, total: 0 };
-  const same = all
-    .filter((p) => p.data.project === post.data.project)
-    .sort((a, b) => postDateStr(a.data.date).localeCompare(postDateStr(b.data.date)));
-  const summary = same.filter((p) => p.data.categories.includes('summary'));
-  const rest = same.filter((p) => !p.data.categories.includes('summary'));
-  const ordered = [...summary, ...rest];
-  const items: SeriesLink[] = ordered.map((p) => ({
-    id: p.id,
-    url: urlId(p),
+function toLink(p: Post): PostLink {
+  return {
+    urlId: urlId(p),
     title: p.data.title,
     short_title: p.data.short_title,
     date: postDateStr(p.data.date),
-    current: p.id === post.id,
-  }));
+  };
+}
+
+// 같은 project 시리즈 — summary 먼저, 그다음 날짜 오름차순(Jekyll sort:"date"). index는 1-based.
+export function seriesFor(post: Post, all: Post[]): { items: PostLink[]; index: number; total: number } {
+  if (!post.data.project) return { items: [], index: 0, total: 0 };
+  const same = all
+    .filter((p) => p.data.project === post.data.project)
+    .sort((a, b) => byDateDesc(b.data.date, a.data.date));
+  const summary = same.filter((p) => p.data.categories.includes('summary'));
+  const rest = same.filter((p) => !p.data.categories.includes('summary'));
+  const items: PostLink[] = [...summary, ...rest].map((p) => ({ ...toLink(p), current: p.id === post.id }));
   const index = items.findIndex((p) => p.current) + 1;
   return { items, index, total: items.length };
 }
 
-// 추천글 — 현재 글의 첫 비-(log/summary/today-i-learn) 카테고리를 공유하는 타 project summary, 최신순 4개.
-export function suggestedFor(post: Post, all: Post[]): SeriesLink[] {
+// 추천글 — 현재 글의 첫 비-(log/summary/today-i-learn) 카테고리를 공유하는 타 project summary, 최신순.
+export function suggestedFor(post: Post, all: Post[]): PostLink[] {
   const cat = post.data.categories.find(
     (c) => c !== 'log' && c !== 'summary' && c !== 'today-i-learn',
   );
@@ -118,14 +125,7 @@ export function suggestedFor(post: Post, all: Post[]): SeriesLink[] {
         p.data.categories.includes('summary') &&
         p.data.project !== post.data.project,
     )
-    .sort((a, b) => postDateStr(b.data.date).localeCompare(postDateStr(a.data.date)))
-    .slice(0, 4)
-    .map((p) => ({
-      id: p.id,
-      url: urlId(p),
-      title: p.data.title,
-      short_title: p.data.short_title,
-      project_name: p.data.project_name,
-      date: postDateStr(p.data.date),
-    }));
+    .sort((a, b) => byDateDesc(a.data.date, b.data.date))
+    .slice(0, SUGGESTED_COUNT)
+    .map(toLink);
 }

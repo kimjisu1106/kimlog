@@ -1,0 +1,31 @@
+---
+// 글 끝 링크 카드 목록 — 시리즈(번호·읽는 중 표시)와 추천글이 같은 꼴을 쓴다.
+import { postUrl, type PostLink } from '../lib/posts';
+import { SERIES_SCROLL_AFTER } from '../lib/site';
+
+interface Props {
+  heading: string;
+  items: PostLink[];
+  numbered?: boolean; // 시리즈: 번호·짧은 제목·현재 글 표시·길면 스크롤
+}
+const { heading, items, numbered = false } = Astro.props;
+const scroll = numbered && items.length > SERIES_SCROLL_AFTER;
+---
+
+<hr />
+<h2 data-pagefind-ignore>{heading}</h2>
+<div class="series-list-card" data-pagefind-ignore>
+  <div class={`series-cards${scroll ? ' series-scrollable' : ''}`}>
+    {
+      items.map((item, i) => (
+        <a class={`series-card${item.current ? ' series-current' : ''}`} href={postUrl(item.urlId)}>
+          {numbered && <span class="series-num">{i + 1}</span>}
+          <span class="series-card-date post-meta">{item.date}</span>
+          <span class="series-sep">｜</span>
+          <span class="series-card-title">{numbered ? item.short_title || item.title : item.title}</span>
+          {item.current && <span class="series-reading">읽는 중</span>}
+        </a>
+      ))
+    }
+  </div>
+</div>

@@ -1,14 +1,10 @@
 ---
 import Page from '../layouts/Page.astro';
 import { getCollection } from 'astro:content';
-import { postDateStr } from '../lib/kst';
+import { postDateStr, byDateDesc } from '../lib/kst';
 
 const raw = await getCollection('reviews');
-raw.sort((a, b) => {
-  const da = a.data.date ? postDateStr(a.data.date) : '';
-  const db = b.data.date ? postDateStr(b.data.date) : '';
-  return db.localeCompare(da);
-});
+raw.sort((a, b) => byDateDesc(a.data.date, b.data.date));
 
 function maskAuthor(author: string): string {
   return author[0] === '@' ? author.slice(0, 4) + '*' : author.slice(0, 2) + '*';

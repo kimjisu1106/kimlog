@@ -1,6 +1,7 @@
 import type { APIContext } from 'astro';
 import { getPosts, postHref } from '../lib/posts';
 import { postDateStr } from '../lib/kst';
+import { jsonResponse } from '../lib/site';
 
 // Pagefind fallback 인덱스. url은 Jekyll과 동일 encodeURI 인코딩.
 // content는 본문 텍스트(마크다운 마크업 제거 + 공백 정규화) — fallback 부분일치 검색용.
@@ -25,7 +26,5 @@ export async function GET(_context: APIContext) {
     tags: p.data.tags,
     content: toText(p.body ?? ''),
   }));
-  return new Response(JSON.stringify(data), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-  });
+  return jsonResponse(data);
 }

@@ -1,0 +1,18 @@
+---
+// 카카오 AdFit 배너 — 웹(728×90)·모바일(320×50) 두 단위. 업체 스니펫이라 style=""은 예외(CLAUDE.md §2).
+import { ADFIT } from '../lib/site';
+---
+
+{
+  (['web', 'mobile'] as const).map((k) => (
+    <div class={`adfit-${k}`}>
+      <ins
+        class="kakao_ad_area"
+        style="display:none;"
+        data-ad-unit={ADFIT[k].unit}
+        data-ad-width={String(ADFIT[k].width)}
+        data-ad-height={String(ADFIT[k].height)}></ins>
+    </div>
+  ))
+}
+<script type="text/javascript" src="//t1.kakaocdn.net/kas/static/ba.min.js" async is:inline></script>
