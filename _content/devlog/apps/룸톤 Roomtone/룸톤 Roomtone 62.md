@@ -7,7 +7,7 @@ categories:
   - apps
 project: room-tone
 project_name: 룸톤 Roomtone
-description: 방송실 요청으로 룸을 원격으로 멈추고 다시 트는 기능을 만들고, 원격 지시가 엉뚱한 기기로 가던 것과 스케줄만 고치러 들어간 폰이 룸을 가져가던 것을 고쳐 하루에 1.0.12~1.0.14 세 판을 냈다.
+description: 룸을 원격으로 멈추고 다시 트는 기능을 만들고, 원격 지시가 엉뚱한 기기로 가던 것과 스케줄만 고치러 들어간 폰이 룸을 가져가던 것을 고쳐 하루에 1.0.12~1.0.14 세 판을 냈다.
 tags:
   - Flutter
   - Cloudflare
