@@ -1,18 +1,29 @@
 ---
-// Studio — 앱 개발이 아닌 창작 작업(툰 등). categories에 studio, 0번은 summary를 같이 단다.
+// Studio — 앱 개발이 아닌 창작 작업. 툰 등은 categories에 studio(0번은 summary를 같이), 음악은 _content/audio 폴더.
 import Page from '../layouts/Page.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 import AppTile from '../components/AppTile.astro';
 import ProjectGroup from '../components/ProjectGroup.astro';
-import { getPosts, byCategory, groupByProject, projectSummaries } from '../lib/posts';
+import { getPosts, byCategory, byPathPrefix, groupByProject, projectSummaries, postHref as href } from '../lib/posts';
+import { postDateStr } from '../lib/kst';
+import { ytThumb } from '../lib/site';
 
 const all = await getPosts();
 const projects = projectSummaries(all, 'studio');
 const groups = groupByProject(byCategory(all, 'studio').filter((p) => !p.data.categories.includes('summary')));
+
+// 음악 — audio 폴더의 summary 작품, 서브폴더(Music Cover·Original) | project로 묶는다.
+const audioGroups = groupByProject(byPathPrefix(all, 'audio').filter((p) => p.data.categories.includes('summary')));
+function subfolderLabel(id: string): string {
+  const slug = id.split('/')[1] ?? '';
+  if (slug === 'music-cover') return 'Music Cover';
+  if (slug === 'original') return 'Original';
+  return slug.replace(/-/g, ' ');
+}
 ---
 
 <Page title="Studio">
-  <ContributionGraph category="studio" />
+  <ContributionGraph category="studio" path="audio" />
 
   <h2>Projects</h2>
   {
@@ -28,4 +39,38 @@ const groups = groupByProject(byCategory(all, 'studio').filter((p) => !p.data.ca
   <hr />
   <h2>Log</h2>
   {groups.length === 0 ? <p>아직 글이 없습니다.</p> : groups.map((group) => <ProjectGroup group={group} />)}
+
+  <hr />
+  <h2>Audio</h2>
+  {
+    audioGroups.length === 0 ? (
+      <p>아직 글이 없습니다.</p>
+    ) : (
+      audioGroups.map((group) => {
+        const first = group.items[0];
+        return (
+          <div class="audio-group">
+            <h3>
+              {subfolderLabel(first.id)} | {group.project_name || group.name}
+            </h3>
+            <div class="audio-works">
+              {group.items.map((post) => (
+                <a class="audio-card" href={href(post)}>
+                  <div class="audio-thumb-wrap">
+                    {post.data.video_id && (
+                      <img src={ytThumb(post.data.video_id, 'mq')} alt={post.data.title} loading="lazy" />
+                    )}
+                  </div>
+                  <div class="audio-card-info">
+                    <span class="audio-card-title">{post.data.title}</span>
+                    <span class="post-meta">{postDateStr(post.data.date)}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })
+    )
+  }
 </Page>

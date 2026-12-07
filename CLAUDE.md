@@ -36,8 +36,8 @@ src/
     devlog.astro         # categories에 log, 날짜순 project 그룹 + 더보기
     today-i-learn.astro  # TIL (잔디 + 태그칩 필터 + project 그룹 + 더보기)
     ue5.astro apps.astro # 잔디 + Projects[summary] + Dev Log (apps는 앱 타일·finished 우선, 초록 테두리)
-    studio.astro         # 앱 개발이 아닌 창작 작업(툰 등) — 잔디 + Projects[summary] + Log(project 묶음)
-    audio.astro contact.astro reviews.astro search.astro
+    studio.astro         # 앱 개발이 아닌 창작 작업 — 잔디(studio 카테고리 + audio 폴더) + Projects[summary] + Log(project 묶음) + Audio(음악 카드). 옛 /audio/는 _redirects로 /studio/
+    contact.astro reviews.astro search.astro
     privacy-policy.astro # logstone.net/kimlog/privacy/ 리다이렉트 스텁
     garden.astro         # 앱별 수익 나무(금액 비공개, 빌드 때 칸 수로만 바꿈)
     [...slug].astro      # 게시글 캐치올 (post.id = 파일경로)

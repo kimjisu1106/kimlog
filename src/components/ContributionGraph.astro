@@ -9,12 +9,15 @@ interface Props {
 
 const { category, path } = Astro.props;
 const all = await getPosts();
+// path와 category를 같이 주면 둘을 합친다(Studio = studio 카테고리 + audio 폴더).
 let list = all;
-if (path) list = byPathPrefix(all, path);
-else if (category) list = byCategory(all, category);
+if (path || category) {
+  const picked = new Set([...(path ? byPathPrefix(all, path) : []), ...(category ? byCategory(all, category) : [])]);
+  list = all.filter((p) => picked.has(p));
+}
 
 const postDates = list.map((p) => postDateStr(p.data.date));
-const graphId = path || category || 'all';
+const graphId = category || path || 'all';
 const weeks = 52; // 잔디 칸 수(주) — 이번 주를 포함해 지난 1년
 ---
 

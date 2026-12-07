@@ -27,7 +27,6 @@ export const RSS_COUNT = 20; // 피드에 넣는 최근 글 수
 export const NAV = [
   { title: 'Dev Log', url: '/devlog/' },
   { title: 'Unreal Engine', url: '/ue5/' },
-  { title: 'Audio', url: '/audio/' },
   { title: 'Apps', url: '/apps/' },
   { title: 'Studio', url: '/studio/' },
   { title: 'TIL', url: '/today-i-learn/' },
