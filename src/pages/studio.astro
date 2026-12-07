@@ -1,16 +1,20 @@
 ---
 // Studio — 앱 개발이 아닌 창작 작업. 툰 등은 categories에 studio(0번은 summary를 같이), 음악은 _content/audio 폴더.
+// 음악이 늘어도 툰이 묻히지 않게 — 맨 위 Projects에 툰·음악 묶음을 같은 타일로 나란히 두고, 음악 카드는 묶음마다 MORE_AFTER개 뒤를 접는다.
 import Page from '../layouts/Page.astro';
 import ContributionGraph from '../components/ContributionGraph.astro';
 import AppTile from '../components/AppTile.astro';
 import ProjectGroup from '../components/ProjectGroup.astro';
-import { getPosts, byCategory, byPathPrefix, groupByProject, projectSummaries, postHref as href } from '../lib/posts';
+import { getPosts, byCategory, byPathPrefix, groupByProject, projectSummaries, gid, postHref as href } from '../lib/posts';
 import { postDateStr } from '../lib/kst';
-import { ytThumb } from '../lib/site';
+import { ytThumb, MORE_AFTER } from '../lib/site';
 
 const all = await getPosts();
 const projects = projectSummaries(all, 'studio');
 const groups = groupByProject(byCategory(all, 'studio').filter((p) => !p.data.categories.includes('summary')));
+// 0번(summary)이 아직 없는 프로젝트는 타일이 Log 묶음으로 내려간다.
+const withSummary = new Set(projects.map((p) => p.data.project));
+const logOnly = groups.filter((g) => !withSummary.has(g.name));
 
 // 음악 — audio 폴더의 summary 작품, 서브폴더(Music Cover·Original) | project로 묶는다.
 const audioGroups = groupByProject(byPathPrefix(all, 'audio').filter((p) => p.data.categories.includes('summary')));
@@ -20,6 +24,8 @@ function subfolderLabel(id: string): string {
   if (slug === 'original') return 'Original';
   return slug.replace(/-/g, ' ');
 }
+const audioName = (g: (typeof audioGroups)[number]) => `${subfolderLabel(g.items[0].id)} | ${g.project_name || g.name}`;
+const hasAny = projects.length + logOnly.length + audioGroups.length > 0;
 ---
 
 <Page title="Studio">
@@ -27,11 +33,25 @@ function subfolderLabel(id: string): string {
 
   <h2>Projects</h2>
   {
-    projects.length === 0 ? (
+    !hasAny ? (
       <p>아직 글이 없습니다.</p>
     ) : (
       <div class="app-grid">
         {projects.map((post) => <AppTile post={post} />)}
+        {logOnly.map((g) => (
+          <a class="app-tile" href={`#list-${gid(g.name)}`}>
+            <span class="app-tile-name">{g.project_name || g.name}</span>
+            <span class="app-tile-tag">로그 {g.items.length}편</span>
+            <span class="app-tile-go">바로 가기 ↓</span>
+          </a>
+        ))}
+        {audioGroups.map((g) => (
+          <a class="app-tile" href={`#audio-${gid(g.name)}`}>
+            <span class="app-tile-name">{audioName(g)}</span>
+            <span class="app-tile-tag">{g.items.length}곡</span>
+            <span class="app-tile-go">바로 가기 ↓</span>
+          </a>
+        ))}
       </div>
     )
   }
@@ -47,15 +67,17 @@ function subfolderLabel(id: string): string {
       <p>아직 글이 없습니다.</p>
     ) : (
       audioGroups.map((group) => {
-        const first = group.items[0];
+        const more = group.items.length - MORE_AFTER;
         return (
-          <div class="audio-group">
-            <h3>
-              {subfolderLabel(first.id)} | {group.project_name || group.name}
-            </h3>
+          <div class="audio-group" id={`audio-${gid(group.name)}`}>
+            <h3>{audioName(group)}</h3>
             <div class="audio-works">
-              {group.items.map((post) => (
-                <a class="audio-card" href={href(post)}>
+              {group.items.map((post, i) => (
+                <a
+                  class={i >= MORE_AFTER ? 'audio-card more-extra' : 'audio-card'}
+                  hidden={i >= MORE_AFTER}
+                  href={href(post)}
+                >
                   <div class="audio-thumb-wrap">
                     {post.data.video_id && (
                       <img src={ytThumb(post.data.video_id, 'mq')} alt={post.data.title} loading="lazy" />
@@ -68,9 +90,18 @@ function subfolderLabel(id: string): string {
                 </a>
               ))}
             </div>
+            {more > 0 && (
+              <button type="button" class="more-toggle" aria-expanded="false">
+                ↓ 더보기 ({more}개)
+              </button>
+            )}
           </div>
         );
       })
     )
   }
 </Page>
+
+<script>
+  import '../scripts/more-toggle';
+</script>

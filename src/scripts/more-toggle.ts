@@ -1,4 +1,4 @@
-// 프로젝트 묶음 목록(devlog·TIL)의 더보기/접기와 TIL 태그 필터.
+// 프로젝트 묶음 목록(devlog·TIL·Studio)의 더보기/접기와 TIL 태그 필터. Studio 음악 카드 묶음(.audio-group)도 같은 버튼을 쓴다.
 // 줄이 보이는지 = 태그가 맞는가 && (필터 중이거나, 앞 MORE_AFTER개거나, 펼쳐 둔 묶음인가).
 // 태그로 거르는 동안은 맞는 글을 다 보이고 더보기 버튼을 숨긴다. 「전체」로 돌아오면 접힘 상태를 되살린다.
 let activeTag = '';
@@ -25,8 +25,19 @@ export function setTagFilter(tag: string) {
 
 document.addEventListener('click', (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.more-toggle');
-  const group = btn?.closest<HTMLElement>('.devlog-group');
-  if (!btn || !group) return;
+  if (!btn) return;
+  // Studio 음악 카드 묶음 — 태그 필터 없이 접힌 카드만 펴고 접는다.
+  const audio = btn.closest<HTMLElement>('.audio-group');
+  if (audio) {
+    const cards = audio.querySelectorAll<HTMLElement>('.more-extra');
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? '↑ 접기' : `↓ 더보기 (${cards.length}개)`;
+    cards.forEach((c) => (c.hidden = !open));
+    return;
+  }
+  const group = btn.closest<HTMLElement>('.devlog-group');
+  if (!group) return;
   const extras = group.querySelectorAll('.more-extra').length;
   const isOpen = btn.getAttribute('aria-expanded') === 'true';
   btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
