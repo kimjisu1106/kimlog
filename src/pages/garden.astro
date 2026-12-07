@@ -1,7 +1,9 @@
 ---
 import Page from '../layouts/Page.astro';
 import revenue from '../data/revenue.json';
-import { TREE_ROWS, treeCells } from '../lib/tree';
+import { getCollection } from 'astro:content';
+import { TREE_ROWS, treeCells, FLOWER_ROWS } from '../lib/tree';
+import { byDateDesc } from '../lib/kst';
 
 // 금액·목표는 공개하지 않는다(디렉터 결정 #393) — 원 값은 빌드 때 칸 수로만 바꾸고 HTML에는 싣지 않는다.
 // 마우스를 올리면 도달률(%)만 소수점 첫째 자리까지 보인다(디렉터 지시 11-16). 켜진 칸 수 ÷ 10이라 올림 없이 내림이다.
@@ -16,6 +18,16 @@ const plots = revenue.trees.map((t: { name: string; krw: number | null }) => ({
   planted: t.krw !== null,
   filled: t.krw === null ? 0 : Math.min(cells.length, Math.floor(t.krw / PER_CELL)),
 })).map((p) => ({ ...p, pct: ((p.filled / cells.length) * 100).toFixed(1) }));
+
+// 꽃밭 — _reviews의 좋은 말 하나가 꽃 하나. 이름은 싣지 않는다(익명, 디렉터 12-07). 오래된 말이 왼쪽.
+const reviews = (await getCollection('reviews')).sort((a, b) => byDateDesc(b.data.date, a.data.date));
+const flowers = reviews.map((r, i) => {
+  const d: any = r.data;
+  return { comment: String(d.comment ?? ''), project: String(d.project_name || d.project || ''), tone: (i % 4) + 1 };
+});
+const FW = FLOWER_ROWS[0].length;
+const FH = FLOWER_ROWS.length;
+const flowerPx = FLOWER_ROWS.flatMap((row, y) => [...row].map((c, x) => ({ x, y, c })).filter((p) => p.c !== '.'));
 ---
 
 <Page title="The Garden">
@@ -44,4 +56,23 @@ const plots = revenue.trees.map((t: { name: string; krw: number | null }) => ({
       </figure>
     ))}
   </div>
+
+  {flowers.length > 0 && (
+    <figure class="garden-meadow">
+      <div class="garden-flowers">
+        {flowers.map((f) => (
+          <span class={`garden-flower garden-flower--${f.tone}`} tabindex="0">
+            <svg viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label="받은 말">
+              {flowerPx.map((p) => <rect x={p.x} y={p.y} width="1" height="1" class={`fl-${p.c}`} />)}
+            </svg>
+            <span class="garden-note">
+              <span class="garden-note-text">{f.comment}</span>
+              <span class="garden-note-meta">익명{f.project && ` · ${f.project}`}</span>
+            </span>
+          </span>
+        ))}
+      </div>
+      <figcaption class="garden-name">받은 말</figcaption>
+    </figure>
+  )}
 </Page>

@@ -58,3 +58,14 @@ export function treeCells(): TreeCell[] {
   });
   return cells.sort((a, b) => b.y - a.y || Math.abs(a.x - cx) - Math.abs(b.x - cx));
 }
+
+// 꽃밭 꽃 한 송이(garden.astro) — 'P' 꽃잎 · 'C' 꽃술 · 'S' 줄기 · 'G' 잎
+export const FLOWER_ROWS = [
+  '.PPP.',
+  'PPCPP',
+  '.PPP.',
+  '..S..',
+  'GGS..',
+  '..SGG',
+  '..S..',
+];
