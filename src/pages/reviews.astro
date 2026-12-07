@@ -2,13 +2,10 @@
 import Page from '../layouts/Page.astro';
 import { getCollection } from 'astro:content';
 import { postDateStr, byDateDesc } from '../lib/kst';
+import { maskAuthor } from '../lib/site';
 
 const raw = await getCollection('reviews');
 raw.sort((a, b) => byDateDesc(a.data.date, b.data.date));
-
-function maskAuthor(author: string): string {
-  return author[0] === '@' ? author.slice(0, 4) + '*' : author.slice(0, 2) + '*';
-}
 
 // passthrough 스키마라 필드가 타입에 없음 — any로 받아 카드 데이터로 가공(가공은 frontmatter에서).
 const cards = raw.map((r) => {

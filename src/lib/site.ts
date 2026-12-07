@@ -45,3 +45,8 @@ export const ytEmbed = (id: string) => `https://www.youtube.com/embed/${id}`;
 // JSON 엔드포인트 응답
 export const jsonResponse = (data: unknown) =>
   new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+
+// 리뷰 작성자 가리기 — 이름은 앞 두 글자 + *, @핸들은 앞 네 글자 + *. /reviews/와 The Garden 꽃밭이 같이 쓴다.
+export function maskAuthor(author: string): string {
+  return author[0] === '@' ? author.slice(0, 4) + '*' : author.slice(0, 2) + '*';
+}
