@@ -73,7 +73,7 @@ function parseFrontmatter(lines, add) {
   return { fm, fmEnd, cats };
 }
 
-const CATEGORY_SETS = ['apps,log', 'log,ue5', 'apps,summary', 'summary,ue5', 'today-i-learn'];
+const CATEGORY_SETS = ['apps,log', 'log,ue5', 'apps,summary', 'summary,ue5', 'today-i-learn', 'studio', 'studio,summary'];
 
 function checkFrontmatter({ fm, fmEnd, cats }, isFragment, add) {
   if (isFragment) {
