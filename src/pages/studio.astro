@@ -1,0 +1,31 @@
+---
+// Studio — 앱 개발이 아닌 창작 작업(툰 등). categories에 studio, 0번은 summary를 같이 단다.
+import Page from '../layouts/Page.astro';
+import ContributionGraph from '../components/ContributionGraph.astro';
+import AppTile from '../components/AppTile.astro';
+import ProjectGroup from '../components/ProjectGroup.astro';
+import { getPosts, byCategory, groupByProject, projectSummaries } from '../lib/posts';
+
+const all = await getPosts();
+const projects = projectSummaries(all, 'studio');
+const groups = groupByProject(byCategory(all, 'studio').filter((p) => !p.data.categories.includes('summary')));
+---
+
+<Page title="Studio">
+  <ContributionGraph category="studio" />
+
+  <h2>Projects</h2>
+  {
+    projects.length === 0 ? (
+      <p>아직 글이 없습니다.</p>
+    ) : (
+      <div class="app-grid">
+        {projects.map((post) => <AppTile post={post} />)}
+      </div>
+    )
+  }
+
+  <hr />
+  <h2>Log</h2>
+  {groups.length === 0 ? <p>아직 글이 없습니다.</p> : groups.map((group) => <ProjectGroup group={group} />)}
+</Page>

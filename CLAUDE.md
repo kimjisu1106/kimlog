@@ -36,6 +36,7 @@ src/
     devlog.astro         # categories에 log, 날짜순 project 그룹 + 더보기
     today-i-learn.astro  # TIL (잔디 + 태그칩 필터 + project 그룹 + 더보기)
     ue5.astro apps.astro # 잔디 + Projects[summary] + Dev Log (apps는 앱 타일·finished 우선, 초록 테두리)
+    studio.astro         # 앱 개발이 아닌 창작 작업(툰 등) — 잔디 + Projects[summary] + Log(project 묶음)
     audio.astro contact.astro reviews.astro search.astro
     privacy-policy.astro # logstone.net/kimlog/privacy/ 리다이렉트 스텁
     garden.astro         # 앱별 수익 나무(금액 비공개, 빌드 때 칸 수로만 바꿈)
@@ -130,7 +131,8 @@ apps/                    # image-converter·pdf-compressor·pdf-editor·sandrop-
 
 ### devlog (apps / ue5)
 
-- categories `[log, apps]` 또는 `[log, ue5]`. 섹션은 `## 오늘 한 일` → `## 막힌 부분` → `## 다음에 할 일`, 빈 섹션은 뺀다. 첫 헤딩 위에 요약 문장을 두지 않는다(있으면 `## 오늘 한 일` 아래로 옮긴다).
+- categories `[log, apps]` 또는 `[log, ue5]`. 앱 개발이 아닌 창작 작업(인스타툰 「우당탕탕 김로그」 등)은 `[studio]`(log 없음), 0번은 `[studio, summary]` — Studio 페이지에만 뜨고 Apps·Dev Log에는 안 뜬다. 쓰는 법(섹션·이유 불릿)은 devlog와 같다.
+- 섹션은 `## 오늘 한 일` → `## 막힌 부분` → `## 다음에 할 일`, 빈 섹션은 뺀다. 첫 헤딩 위에 요약 문장을 두지 않는다(있으면 `## 오늘 한 일` 아래로 옮긴다).
 - 이유는 작업 아래 하위 불릿 `- 이유:`.
 - 그 프로젝트에서 한 일과 막힌 것만. 블로그 운영·검수·게시 얘기, 순수 조율 핑(「회신 확인」)은 넣지 않는다. 블로그 세션 자신의 일은 사이트·빌드·구조를 고쳤을 때만 데일리에 쓴다.
 - 막힌 부분 — 한두 줄이면 li(`- 문제` → `- 원인:`/`- 해결:`), 길거나 코드가 있으면 `### 제목` 서술. 섞을 때는 li를 먼저, `###`를 뒤에(뒤에 오는 li는 앞 `###`에 딸려 렌더링된다).

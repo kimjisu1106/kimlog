@@ -29,6 +29,7 @@ export const NAV = [
   { title: 'Unreal Engine', url: '/ue5/' },
   { title: 'Audio', url: '/audio/' },
   { title: 'Apps', url: '/apps/' },
+  { title: 'Studio', url: '/studio/' },
   { title: 'TIL', url: '/today-i-learn/' },
   { title: 'The Garden', url: '/garden/' },
   { title: 'Contact', url: '/contact/' },
