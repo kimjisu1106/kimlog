@@ -39,16 +39,16 @@ src/
     studio.astro         # 앱 개발이 아닌 창작 작업 — 잔디(studio 카테고리 + audio 폴더) + Projects[summary] + Log(project 묶음) + Audio(음악 카드). 옛 /audio/는 _redirects로 /studio/
     contact.astro reviews.astro search.astro
     privacy-policy.astro # logstone.net/kimlog/privacy/ 리다이렉트 스텁
-    garden.astro         # 앱별 수익 나무(금액 비공개, 빌드 때 칸 수로만 바꿈)
+    garden.astro         # 앱별 수익 나무(금액 비공개, 빌드 때 칸 수로만 바꿈) + 받은 말 꽃밭(_reviews 하나 = 픽셀 꽃, 올리면 말·가린 이름)
     [...slug].astro      # 게시글 캐치올 (post.id = 파일경로)
     feed.xml.ts sitemap.xml.ts search.json.ts tags.json.ts
   layouts/ Base.astro(head: GTM·GSC·AdSense·CF beacon·OG·테마 초기화) Page.astro Post.astro
   components/ Header Footer ContributionGraph
               PostListItem(「날짜 ｜ 링크」 한 줄) ProjectGroup(devlog·TIL 묶음) AppTile
               LinkCard(앱·영상 카드) AdFit PostLinkCards(시리즈·추천)
-  scripts/ more-toggle.ts(더보기/접기 + TIL 태그 필터) wordcloud.ts   # 브라우저 스크립트
-  lib/ site.ts(주소·제목·연락처·GTM·AdFit·메뉴·목록 숫자 MORE_AFTER 등 — 사이트 값은 여기 하나)
-       posts.ts(getPosts 단일 choke point + URL·그룹·시리즈·추천) kst.ts og.ts tree.ts(정원 도안, 칸 1000개)
+  scripts/ more-toggle.ts(더보기/접기 — 목록 묶음·Studio 음악 카드 + TIL 태그 필터) wordcloud.ts   # 브라우저 스크립트
+  lib/ site.ts(주소·제목·연락처·GTM·AdFit·메뉴·목록 숫자 MORE_AFTER·리뷰 이름 가리기 maskAuthor 등 — 사이트 값은 여기 하나)
+       posts.ts(getPosts 단일 choke point + URL·그룹·시리즈·추천) kst.ts og.ts tree.ts(정원 도안 칸 1000개 + 꽃밭 꽃 도안)
   data/revenue.json      # 나무별 금액(null이면 빈 땅)
   data/static-apps.json  # 정적 앱 목록(copy-static·사이트맵이 같이 읽음, inSitemap:false면 사이트맵에서 뺌)
   styles/global.css
