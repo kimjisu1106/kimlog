@@ -177,7 +177,7 @@ apps/                    # image-converter·pdf-compressor·pdf-editor·sandrop-
 - 게시본을 고칠 때는 게시본을 두고 `cp`로 `draft-{제목}.md` 사본(permalink 줄 포함)을 떠서 고친다. 게시본에 `draft-`를 다시 붙이지 않는다.
 - 초안을 고치는 동안 그 파일을 Obsidian에 열어 두지 않는다(앱이 옛 사본을 되쓴다). 절이 사라졌으면 되쓰기부터 의심한다. 새 파일이 Obsidian에 안 보이면 앱을 재시작한다(junction).
 - 검수는 INBOX에 올리지 않는다. 디렉터가 정해야만 진행되는 것만 `디렉터:` 줄이나 `-check`로 올린다.
-- 꽃밭(The Garden 받은 말) — 세션이 INBOX #655 아래 적은 남의 말을 블로그가 `_content/draft-꽃밭 후보.md`에 한 줄씩 모은다(이미 있는 꽃과 같은 말은 뺀다). 디렉터가 싫은 줄을 지우고 `-confirmed`를 붙이면 줄마다 `_reviews/` 파일(comment·author·project·project_name·source·date)로 만들어 올리고 후보 파일은 지운다.
+- 꽃밭(The Garden 받은 말) — 디렉터가 지칠 때 보는 자리라 칭찬·응원만 넣는다(불편·요청·결함 신고는 안 넣는다). 세션이 INBOX #655 아래 적은 말을 블로그가 `_content/draft-꽃밭 후보.md`에 한 줄씩 모은다(이미 있는 꽃과 같은 말은 뺀다). 디렉터가 싫은 줄을 지우고 `-confirmed`를 붙이면 줄마다 `_reviews/` 파일(comment·author·project·project_name·source·date)로 만들어 올리고 후보 파일은 지운다.
 
 ## 7. 검수
 
