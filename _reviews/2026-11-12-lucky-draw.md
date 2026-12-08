@@ -1,5 +1,5 @@
 ---
-comment: 기성품 산 건 줄 알았어요
+comment: 기성품 산거 아냐?
 author: 이민영
 project: lucky-draw
 project_name: 럭키드로우 Lucky Draw
